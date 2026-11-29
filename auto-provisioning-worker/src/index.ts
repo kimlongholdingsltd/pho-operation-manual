@@ -66,6 +66,8 @@ interface CloudflareApiResponse<T> {
 }
 
 const WEBHOOK_PATH = '/webhook/sepay';
+const ADMIN_PATH = '/admin';
+const ADMIN_PROVISION_PATH = '/admin/provision';
 const DEFAULT_MIN_AMOUNT = 499_000;
 const DEFAULT_SENDER =
   'Cẩm Nang Quán Phở - Kim Long Holdings <hotro@kimlongholdings.vn>';
@@ -402,6 +404,14 @@ export function extractAndNormalizeEmail(content: string): string | null {
   return parseTail(normalizedTail);
 }
 
+/** Chuẩn hóa email nhập tay: bỏ khoảng trắng, chữ thường, kiểm tra cấu trúc. */
+function normalizeCustomerEmail(raw: string): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  return finalizeEmail(trimmed);
+}
+
 // ---------------------------------------------------------------------------
 // Cloudflare Zero Trust Access Policy
 // ---------------------------------------------------------------------------
@@ -522,18 +532,23 @@ async function resendSend(env: Env, payload: Record<string, unknown>): Promise<s
 
 interface WelcomeContext {
   email: string;
-  amount: number;
+  /** Bỏ trống khi kích hoạt tay — không có giao dịch để đối chiếu số tiền. */
+  amount?: number;
   referenceCode?: string;
   transactionDate?: string;
 }
 
 function buildWelcomeText(ctx: WelcomeContext): string {
   const ref = ctx.referenceCode ? `\nMã tham chiếu: ${ctx.referenceCode}` : '';
+  const paidLine =
+    ctx.amount !== undefined
+      ? `Chúng tôi đã nhận được thanh toán ${formatVnd(ctx.amount)} của bạn.${ref}`
+      : `Chúng tôi đã nhận được thanh toán của bạn.${ref}`;
   return [
     'CÔNG TY TNHH KIM LONG HOLDINGS xin chân thành cảm ơn bạn đã tin tưởng đặt mua',
     'Bộ Cẩm Nang Mở & Vận Hành Quán Phở.',
     '',
-    `Chúng tôi đã nhận được thanh toán ${formatVnd(ctx.amount)} của bạn.${ref}`,
+    paidLine,
     'Quyền truy cập Web Docs đã được kích hoạt cho địa chỉ email này.',
     '',
     `Truy cập: ${DOCS_URL}`,
@@ -558,6 +573,13 @@ function buildWelcomeHtml(ctx: WelcomeContext): string {
   const refLine = safeRef
     ? `<tr><td style="padding:4px 0;color:#57534E;font-size:14px;">Mã tham chiếu</td><td align="right" style="padding:4px 0;color:#1C1917;font-size:14px;font-weight:600;">${safeRef}</td></tr>`
     : '';
+  const amountRow =
+    ctx.amount !== undefined
+      ? `<tr>
+                          <td style="padding:4px 0;color:#57534E;font-size:14px;">Số tiền đã nhận</td>
+                          <td align="right" style="padding:4px 0;color:#B45309;font-size:16px;font-weight:700;">${formatVnd(ctx.amount)}</td>
+                        </tr>`
+      : '';
 
   return `<!DOCTYPE html>
 <html lang="vi">
@@ -593,10 +615,7 @@ function buildWelcomeHtml(ctx: WelcomeContext): string {
                 <tr>
                   <td style="padding:18px 20px;">
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                      <tr>
-                        <td style="padding:4px 0;color:#57534E;font-size:14px;">Số tiền đã nhận</td>
-                        <td align="right" style="padding:4px 0;color:#B45309;font-size:16px;font-weight:700;">${formatVnd(ctx.amount)}</td>
-                      </tr>
+                      ${amountRow}
                       ${refLine}
                       <tr>
                         <td style="padding:4px 0;color:#57534E;font-size:14px;">Trạng thái</td>
@@ -735,6 +754,337 @@ async function sendManualReviewAlert(env: Env, payload: SePayPayload, reason: st
 }
 
 // ---------------------------------------------------------------------------
+// Trang quản trị kích hoạt tay (mô hình Hybrid)
+// ---------------------------------------------------------------------------
+
+const HTML_SECURITY_HEADERS: Record<string, string> = {
+  'cache-control': 'no-store',
+  'x-robots-tag': 'noindex, nofollow',
+  'referrer-policy': 'no-referrer',
+  'x-frame-options': 'DENY',
+  'x-content-type-options': 'nosniff',
+  'content-security-policy':
+    "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+};
+
+function htmlResponse(markup: string, status = 200): Response {
+  return new Response(markup, {
+    status,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      ...HTML_SECURITY_HEADERS,
+    },
+  });
+}
+
+const ADMIN_STYLES = `
+:root{--cream:#FAF8F5;--bronze:#B45309;--ink:#1C1917;--muted:#57534E;--line:#E7E0D6;--card:#FFFFFF}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.wrap{max-width:480px;margin:0 auto;padding:28px 16px calc(36px + env(safe-area-inset-bottom))}
+.brand{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--bronze);font-weight:700}
+h1{font-size:25px;line-height:1.25;margin:8px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(28,25,23,.04)}
+label{display:block;font-size:14px;font-weight:700;margin:0 0 8px}
+.field{margin-bottom:16px}
+input{width:100%;font-size:16px;line-height:1.3;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:#FFFDFA;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s}
+input:focus{border-color:var(--bronze);box-shadow:0 0 0 3px rgba(180,83,9,.15)}
+.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+.hint code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:#F5F1EA;border-radius:4px;padding:1px 4px}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--bronze);color:#fff;font-size:17px;font-weight:700;line-height:1.3;padding:16px;cursor:pointer;margin-top:8px;box-shadow:0 6px 16px rgba(180,83,9,.22);-webkit-tap-highlight-color:transparent}
+.btn:active{transform:translateY(1px);box-shadow:0 3px 10px rgba(180,83,9,.22)}
+.btn[disabled]{opacity:.65;cursor:wait;transform:none}
+.alert{border-radius:12px;padding:14px 16px;font-size:14px;margin:0 0 18px;border:1px solid}
+.alert strong{display:block;font-size:16px;margin-bottom:2px}
+.alert-ok{background:#F0FDF4;border-color:#BBF7D0;color:#14532D}
+.alert-err{background:#FEF2F2;border-color:#FECACA;color:#7F1D1D}
+.alert-warn{background:#FFFBEB;border-color:#FDE68A;color:#78350F}
+.meta{font-size:14px;color:var(--muted);margin:0 0 8px}
+.meta:last-child{margin-bottom:0}
+.meta strong{color:var(--ink)}
+.note{font-size:12.5px;color:var(--muted);background:#FFFDFA;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:16px 0 0}
+.section-label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:24px 0 10px}
+pre.msg{white-space:pre-wrap;word-break:break-word;background:#FFFDFA;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;font-family:inherit;line-height:1.6;margin:0 0 12px}
+a.back{display:block;text-align:center;color:var(--bronze);font-weight:600;font-size:14px;margin-top:18px;text-decoration:none;padding:10px}
+`;
+
+function adminDocument(title: string, body: string, script = ''): string {
+  return `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FAF8F5">
+  <title>${escapeHtml(title)}</title>
+  <style>${ADMIN_STYLES}</style>
+</head>
+<body>
+${body}
+${script ? `<script>${script}</script>` : ''}
+</body>
+</html>`;
+}
+
+interface AdminPageOptions {
+  email?: string;
+  error?: string;
+}
+
+function renderAdminPage(options: AdminPageOptions = {}): string {
+  const emailValue = options.email ? escapeHtml(options.email) : '';
+  const errorBlock = options.error
+    ? `<div class="alert alert-err" role="alert"><strong>Không thực hiện được</strong>${escapeHtml(options.error)}</div>`
+    : '';
+
+  const body = `<main class="wrap">
+  <div class="brand">Kim Long Holdings</div>
+  <h1>Kích hoạt quyền truy cập</h1>
+  <p class="sub">Dành cho chủ quán: đã nhận tiền Techcombank → nhập email khách → kích hoạt Web Docs và gửi email hướng dẫn trong một lần bấm.</p>
+  ${errorBlock}
+  <form class="card" id="activation-form" method="POST" action="${ADMIN_PROVISION_PATH}" autocomplete="off">
+    <div class="field">
+      <label for="customer-email">Email khách hàng</label>
+      <input id="customer-email" name="email" type="email" value="${emailValue}" placeholder="khachhang@gmail.com" required autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" autocomplete="email">
+    </div>
+    <div class="field">
+      <label for="admin-password">Mã bảo mật Admin</label>
+      <input id="admin-password" name="password" type="password" placeholder="••••••••" required autocomplete="current-password">
+      <p class="hint">Mã bảo mật chính là giá trị <code>SEPAY_API_KEY</code> đã cấu hình trên Worker.</p>
+    </div>
+    <button class="btn" id="activation-submit" type="submit">Kích hoạt quyền truy cập &amp; Gửi Email</button>
+    <p class="note">Chỉ bấm sau khi đã đối soát tiền vào. Hệ thống thêm email vào Cloudflare Zero Trust và gửi email hướng dẫn mỗi lần bấm.</p>
+  </form>
+</main>`;
+
+  const script = `(function(){
+  var form=document.getElementById('activation-form');
+  var button=document.getElementById('activation-submit');
+  if(!form||!button) return;
+  form.addEventListener('submit',function(){
+    if(!form.checkValidity()) return;
+    button.disabled=true;
+    button.textContent='Đang kích hoạt…';
+  });
+})();`;
+
+  return adminDocument('Kích hoạt tay · Kim Long Holdings', body, script);
+}
+
+/** Tin nhắn soạn sẵn để chủ quán dán vào Zalo trả lời khách. */
+function buildZaloReply(email: string): string {
+  return [
+    'Chào anh/chị,',
+    '',
+    `Kim Long Holdings đã kích hoạt quyền truy cập Cẩm Nang Mở & Vận Hành Quán Phở cho email: ${email}`,
+    '',
+    `Truy cập: ${DOCS_URL}`,
+    '',
+    'Hướng dẫn đăng nhập (3 bước):',
+    '1. Mở link trên và nhập đúng địa chỉ email này.',
+    '2. Bấm "Send me a code".',
+    '3. Mở hộp thư (kiểm tra cả Spam/Quảng cáo), lấy mã OTP 6 số và nhập vào.',
+    '',
+    `Cần hỗ trợ: Zalo ${SUPPORT_ZALO} · Email ${SUPPORT_EMAIL}`,
+    '',
+    'Trân trọng,',
+    'CÔNG TY TNHH KIM LONG HOLDINGS',
+  ].join('\n');
+}
+
+interface ProvisionOutcome {
+  email: string;
+  alreadyPresent: boolean;
+  emailSent: boolean;
+  emailError?: string;
+}
+
+function renderProvisionResult(outcome: ProvisionOutcome): string {
+  const alertClass = outcome.emailSent ? 'alert-ok' : 'alert-warn';
+  const heading = outcome.emailSent ? 'Kích hoạt thành công' : 'Đã cấp quyền — chưa gửi được email';
+  const policyLine = outcome.alreadyPresent
+    ? '<strong>Access Policy:</strong> email này đã có quyền từ trước, hệ thống không thêm trùng.'
+    : '<strong>Access Policy:</strong> đã thêm email vào Cloudflare Zero Trust.';
+  const mailLine = outcome.emailSent
+    ? '<strong>Email:</strong> đã gửi hướng dẫn đăng nhập qua Resend.'
+    : `<strong>Email:</strong> gửi thất bại — ${escapeHtml(outcome.emailError ?? 'không rõ lỗi')}. Khách vẫn đăng nhập được bằng email này; hãy dùng tin nhắn Zalo bên dưới.`;
+
+  const body = `<main class="wrap">
+  <div class="brand">Kim Long Holdings</div>
+  <h1>Kết quả kích hoạt</h1>
+  <div class="alert ${alertClass}" role="status">
+    <strong>${heading}</strong>
+    ${escapeHtml(outcome.email)}
+  </div>
+  <div class="card">
+    <p class="meta">${policyLine}</p>
+    <p class="meta">${mailLine}</p>
+  </div>
+  <p class="section-label">Tin nhắn phản hồi Zalo cho khách</p>
+  <pre class="msg" id="zalo-msg">${escapeHtml(buildZaloReply(outcome.email))}</pre>
+  <button class="btn" id="copy-zalo" type="button">Copy tin nhắn phản hồi Zalo cho khách</button>
+  <a class="back" href="${ADMIN_PATH}">← Kích hoạt email khác</a>
+</main>`;
+
+  const script = `(function(){
+  var button=document.getElementById('copy-zalo');
+  var box=document.getElementById('zalo-msg');
+  if(!button||!box) return;
+  var original=button.textContent;
+  function done(label){
+    button.textContent=label;
+    window.setTimeout(function(){button.textContent=original;},4000);
+  }
+  function fallbackCopy(text){
+    var area=document.createElement('textarea');
+    area.value=text;
+    area.setAttribute('readonly','');
+    area.style.position='fixed';
+    area.style.top='0';
+    area.style.opacity='0';
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0,text.length);
+    var ok=false;
+    try{ok=document.execCommand('copy');}catch(e){ok=false;}
+    document.body.removeChild(area);
+    return ok;
+  }
+  button.addEventListener('click',async function(){
+    var text=box.textContent||'';
+    try{
+      if(navigator.clipboard&&window.isSecureContext){
+        await navigator.clipboard.writeText(text);
+        done('Đã copy ✓ — dán vào Zalo');
+        return;
+      }
+      if(fallbackCopy(text)){
+        done('Đã copy ✓ — dán vào Zalo');
+        return;
+      }
+      throw new Error('copy_failed');
+    }catch(e){
+      var range=document.createRange();
+      range.selectNodeContents(box);
+      var selection=window.getSelection();
+      if(selection){
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      done('Đã bôi đen tin nhắn — giữ để copy');
+    }
+  });
+})();`;
+
+  return adminDocument('Kết quả kích hoạt · Kim Long Holdings', body, script);
+}
+
+interface AdminInput {
+  email: string;
+  password: string;
+}
+
+async function readAdminInput(request: Request): Promise<AdminInput> {
+  const declaredLength = Number(request.headers.get('content-length') ?? 0);
+  if (Number.isFinite(declaredLength) && declaredLength > 8_192) {
+    throw new Error('body_too_large');
+  }
+
+  const contentType = (request.headers.get('content-type') ?? '').toLowerCase();
+  if (contentType.includes('application/json')) {
+    const body = (await request.json()) as Record<string, unknown> | null;
+    if (!body || typeof body !== 'object') throw new Error('invalid_body');
+    return {
+      email: typeof body.email === 'string' ? body.email : '',
+      password: typeof body.password === 'string' ? body.password : '',
+    };
+  }
+
+  const form = await request.formData();
+  const email = form.get('email');
+  const password = form.get('password');
+  return {
+    email: typeof email === 'string' ? email : '',
+    password: typeof password === 'string' ? password : '',
+  };
+}
+
+async function handleAdminProvision(request: Request, env: Env): Promise<Response> {
+  let input: AdminInput;
+  try {
+    input = await readAdminInput(request);
+  } catch {
+    return htmlResponse(
+      renderAdminPage({ error: 'Dữ liệu gửi lên không hợp lệ. Vui lòng thử lại.' }),
+      400,
+    );
+  }
+
+  let expectedPassword: string;
+  try {
+    expectedPassword = requireEnv(env, 'SEPAY_API_KEY');
+  } catch {
+    return htmlResponse(
+      renderAdminPage({
+        email: input.email,
+        error: 'Máy chủ chưa cấu hình SEPAY_API_KEY nên không thể xác thực.',
+      }),
+      500,
+    );
+  }
+
+  if (!(await timingSafeEqual(input.password.trim(), expectedPassword))) {
+    return htmlResponse(
+      renderAdminPage({
+        email: input.email,
+        error: 'Mã bảo mật Admin không đúng. Vui lòng kiểm tra lại.',
+      }),
+      401,
+    );
+  }
+
+  const email = normalizeCustomerEmail(input.email);
+  if (!email) {
+    return htmlResponse(
+      renderAdminPage({
+        email: input.email,
+        error: 'Email khách hàng không hợp lệ. Ví dụ đúng: khachhang@gmail.com',
+      }),
+      400,
+    );
+  }
+
+  let alreadyPresent: boolean;
+  try {
+    const policyResult = await ensureAccessEmail(env, email);
+    alreadyPresent = policyResult.alreadyPresent;
+  } catch (error) {
+    console.error('admin_access_policy_failed', error);
+    const detail = error instanceof Error ? error.message : 'Lỗi không xác định';
+    return htmlResponse(
+      renderAdminPage({ email, error: `Chưa cấp được quyền truy cập: ${detail}` }),
+      502,
+    );
+  }
+
+  let emailSent = false;
+  let emailError: string | undefined;
+  try {
+    await sendWelcomeEmail(env, { email });
+    emailSent = true;
+  } catch (error) {
+    console.error('admin_welcome_email_failed', error);
+    emailError = error instanceof Error ? error.message : 'Lỗi không xác định';
+  }
+
+  console.log('admin_provisioned', { email, alreadyPresent, emailSent });
+  return htmlResponse(renderProvisionResult({ email, alreadyPresent, emailSent, emailError }));
+}
+
+// ---------------------------------------------------------------------------
 // Webhook handler
 // ---------------------------------------------------------------------------
 
@@ -822,6 +1172,36 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
+
+    if (path === ADMIN_PATH) {
+      if (request.method !== 'GET') {
+        return json(
+          { status: 'method_not_allowed', message: 'Trang quản trị chỉ chấp nhận GET' },
+          405,
+          { Allow: 'GET' },
+        );
+      }
+      return htmlResponse(renderAdminPage());
+    }
+
+    if (path === ADMIN_PROVISION_PATH) {
+      if (request.method !== 'POST') {
+        return json(
+          { status: 'method_not_allowed', message: 'Kích hoạt chỉ chấp nhận POST' },
+          405,
+          { Allow: 'POST' },
+        );
+      }
+      try {
+        return await handleAdminProvision(request, env);
+      } catch (error) {
+        console.error('admin_provision_failed', error);
+        return htmlResponse(
+          renderAdminPage({ error: 'Lỗi hệ thống khi kích hoạt. Xem log Worker để biết chi tiết.' }),
+          500,
+        );
+      }
+    }
 
     if (path !== WEBHOOK_PATH) {
       return json({ status: 'not_found' }, 404);

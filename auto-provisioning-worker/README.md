@@ -8,6 +8,8 @@ Cloudflare Worker nhận webhook biến động số dư từ **SePay.vn**, tự
 4. Thêm email vào **Cloudflare Zero Trust Access Policy** của Web Docs.
 5. Gửi **email hướng dẫn đăng nhập** qua **Resend**, BCC cho quản trị viên để đối soát.
 
+Ngoài luồng tự động, worker có trang `/admin` để chủ quán **kích hoạt tay bằng điện thoại** khi nhận tiền Techcombank nhưng webhook không trích xuất được email (mục 6).
+
 Worker này độc lập hoàn toàn với `docs/` và `landing-page/`, không dùng thư viện runtime ngoài.
 
 ---
@@ -83,9 +85,11 @@ curl -X POST "http://localhost:8787/webhook/sepay" \
 ### 4.1. `SEPAY_API_KEY`
 
 1. Đăng nhập [my.sepay.vn](https://my.sepay.vn) → **Tích hợp → Webhook** (hoặc **Cấu hình → Webhook**).
-2. Tạo webhook mới (xem mục 6) hoặc mở webhook đã tạo.
+2. Tạo webhook mới (xem mục 7) hoặc mở webhook đã tạo.
 3. Ở phần xác thực, chọn **API Key** và tạo/copy khóa.
 4. SePay gửi header dạng `Authorization: Apikey <khóa>`. Code so khớp đúng chuỗi này.
+
+> Khóa này đồng thời là **mã bảo mật Admin** để đăng nhập trang kích hoạt tay `/admin`. Chọn khóa dài, ngẫu nhiên và không chia sẻ ngoài chủ doanh nghiệp.
 
 Nếu giao diện SePay cho nhập header tùy chỉnh, đặt:
 
@@ -207,7 +211,30 @@ npm run tail
 
 ---
 
-## 6. Cấu hình Webhook trên SePay.vn
+## 6. Kích hoạt tay tại `/admin` (mô hình Hybrid)
+
+Dùng khi webhook không trích xuất được email (khách ghi sai cú pháp, nội dung bị ngân hàng cắt) hoặc khi chủ quán muốn kích hoạt ngay trên điện thoại sau khi thấy tiền vào Techcombank.
+
+1. Mở `https://pho-auto-provisioning.<tên-tài-khoản>.workers.dev/admin` trên điện thoại.
+2. Nhập **email khách hàng** và **mã bảo mật Admin** (giá trị `SEPAY_API_KEY`).
+3. Bấm **Kích hoạt quyền truy cập & Gửi Email**.
+
+Worker chạy đúng luồng tự động: thêm email vào Access Policy → gửi email hướng dẫn qua Resend → hiển thị kết quả kèm nút **Copy tin nhắn phản hồi Zalo cho khách** để chủ quán dán trả lời khách trong một lần bấm.
+
+| Tình huống | Kết quả |
+|---|---|
+| Email hợp lệ, chưa có trong policy | Thêm mới + gửi email hướng dẫn |
+| Email đã có trong policy | Không thêm trùng + gửi lại email hướng dẫn |
+| Sai mã bảo mật | `401`, hiện lỗi ngay trên màn hình, email được giữ lại để nhập lại |
+| Email sai định dạng | `400`, hiện lỗi ngay trên màn hình |
+| Cloudflare lỗi | `502`, chưa cấp quyền, hiện chi tiết lỗi |
+| Cloudflare thành công, Resend lỗi | Quyền truy cập vẫn được giữ; màn hình cảnh báo và vẫn cho copy tin nhắn Zalo |
+
+> Trang `/admin` nằm công khai trên Internet nhưng mọi thao tác đều yêu cầu `SEPAY_API_KEY` và được so sánh timing-safe. Dùng khóa dài, ngẫu nhiên; khi xoay khóa phải cập nhật đồng thời trên SePay và trang này (mục 11).
+
+---
+
+## 7. Cấu hình Webhook trên SePay.vn
 
 1. Đăng nhập [my.sepay.vn](https://my.sepay.vn) → **Tích hợp → Webhook** → **Thêm Webhook**.
 2. Điền:
@@ -227,7 +254,7 @@ SePay coi response **2xx** là gửi thành công; **4xx/5xx** sẽ được g�
 
 ---
 
-## 7. Nội dung chuyển khoản khách phải ghi
+## 8. Nội dung chuyển khoản khách phải ghi
 
 Trang bán hàng hướng dẫn:
 
@@ -271,7 +298,7 @@ Quy tắc xử lý:
 
 ---
 
-## 8. Bảng phản hồi của Worker
+## 9. Bảng phản hồi của Worker
 
 | HTTP | `status` | Ý nghĩa |
 |---|---|---|
@@ -299,7 +326,7 @@ Ví dụ response thành công:
 
 ---
 
-## 9. Xử lý sự cố
+## 10. Xử lý sự cố
 
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 |---|---|---|
@@ -322,7 +349,7 @@ npm run tail
 
 ---
 
-## 10. Vận hành & bảo mật
+## 11. Vận hành & bảo mật
 
 - **Không commit file `.dev.vars`** hoặc dán secret vào README/chat. Secret chỉ nạp bằng `npx wrangler secret put` (hoặc Dashboard → Worker → Settings → Variables and Secrets).
 - **Xoay khóa định kỳ**: tạo key mới ở SePay/Cloudflare/Resend → `wrangler secret put` → thu hồi key cũ.
@@ -333,11 +360,13 @@ npm run tail
 
 ---
 
-## 11. Kiểm tra trước khi bàn giao
+## 12. Kiểm tra trước khi bàn giao
 
 - [ ] `npm run typecheck` không lỗi.
 - [ ] Đã nạp đủ 8 secret (hoặc 6 bắt buộc + 2 tùy chọn).
 - [ ] `npm run deploy` thành công, URL `/webhook/sepay` trả `405` khi GET.
+- [ ] Mở `/admin` trên điện thoại: nhập sai mật khẩu → `401`, email sai định dạng → `400`.
+- [ ] Kích hoạt tay một email thử từ `/admin`: email nằm trong policy, nhận được thư hướng dẫn, nút copy Zalo dán ra đúng nội dung.
 - [ ] Webhook SePay trỏ đúng URL, xác thực API Key, sự kiện tiền vào.
 - [ ] Chuyển khoản thử 499.000đ với nội dung `KLH <email thử> <SĐT>`:
   - [ ] Email thử nằm trong Access Policy.
@@ -349,7 +378,7 @@ npm run tail
 
 ---
 
-## 12. Lệnh thường dùng
+## 13. Lệnh thường dùng
 
 ```bash
 npm run dev        # chạy local với .dev.vars

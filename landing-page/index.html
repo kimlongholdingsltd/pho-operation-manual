@@ -238,6 +238,28 @@
     .step-actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .step-actions .btn { padding: 0.6rem 1.1rem; font-size: 0.9rem; }
     .webdocs-link { font-family: var(--font-mono); font-size: 0.9rem; color: var(--brand); word-break: break-all; }
+    /* Nội dung chuyển khoản + cảnh báo không ghi Email */
+    .transfer-box {
+      background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius);
+      padding: 16px 18px; margin-bottom: 12px;
+    }
+    .transfer-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .transfer-head .lbl { color: var(--ink-3); font-size: 0.86rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .transfer-syntax {
+      display: block; font-family: var(--font-mono); font-size: 1.02rem; font-weight: 800;
+      color: var(--brand); background: var(--brand-soft); border: 1px dashed var(--brand);
+      border-radius: 8px; padding: 10px 12px; word-break: break-word;
+    }
+    .transfer-example { margin: 8px 0 0; font-size: 0.9rem; color: var(--ink-2); }
+    .transfer-example strong { font-family: var(--font-mono); color: var(--ink); }
+    .transfer-warning {
+      display: flex; gap: 10px; align-items: flex-start;
+      background: #FFF7E6; border: 1px solid #F2C46B; border-left: 4px solid #D97706;
+      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px;
+      color: #7A4A0B; font-size: 0.92rem; line-height: 1.65;
+    }
+    .transfer-warning strong { color: #5C3808; }
+    .transfer-warning .warn-icon { flex-shrink: 0; line-height: 1.5; }
 
     /* ---------- Khối 6 · FAQ ---------- */
     .faq-list { max-width: 760px; margin: 0 auto; }
@@ -520,50 +542,50 @@
           <div class="price-old">Giá gốc: 1.290.000đ</div>
           <div class="price-now"><small>đ</small>499.000</div>
           <p class="price-note">Sở hữu trọn đời · Tặng miễn phí mọi bản cập nhật sau</p>
-          <a class="btn btn-brand btn-lg btn-block" href="#thanh-toan-buoc">Đăng ký &amp; nhận hướng dẫn</a>
+          <a class="btn btn-brand btn-lg btn-block" href="#thanh-toan-buoc">Xem hướng dẫn thanh toán</a>
         </div>
 
         <div class="checkout" id="thanh-toan-buoc">
-          <!-- Bước 1: Đăng ký & nhận hướng dẫn qua Zalo -->
+          <!-- Bước 1: Chuyển khoản vào Techcombank -->
           <div class="step">
             <div class="step-num">1</div>
             <div class="step-body">
-              <h3>Đăng ký &amp; nhận hướng dẫn qua Zalo</h3>
-              <p>Bấm nút bên dưới để được <strong>xác nhận thông tin xuất hóa đơn</strong> và nhận <strong>mã QR chuyển khoản chính thức</strong> của Công ty TNHH Kim Long Holdings.</p>
-              <div class="step-actions">
-                <a class="btn btn-emerald btn-lg" href="https://zalo.me/0938983385" target="_blank" rel="noopener">Đăng ký &amp; Nhận hướng dẫn qua Zalo</a>
-                <button class="btn btn-ghost" type="button" data-copy-target="#so-zalo">Copy số Zalo</button>
-              </div>
-              <p style="margin-top:10px; font-size:0.88rem;">Số Zalo: <strong id="so-zalo">0938983385</strong></p>
-            </div>
-          </div>
-
-          <!-- Bước 2: Chuyển khoản -->
-          <div class="step">
-            <div class="step-num">2</div>
-            <div class="step-body">
-              <h3>Chuyển khoản 499.000đ</h3>
-              <p>Chuyển vào tài khoản doanh nghiệp <strong>CÔNG TY TNHH KIM LONG HOLDINGS</strong> với nội dung <strong>KLH &lt;Email của bạn&gt; &lt;SĐT&gt;</strong>.</p>
-              <p style="margin-top:10px; font-size:0.88rem;"><em>Hệ thống tự động kích hoạt quyền truy cập và gửi hướng dẫn qua Email ngay sau khi nhận chuyển khoản.</em></p>
+              <h3>Chuyển khoản vào Techcombank</h3>
+              <p>Chuyển <strong>499.000đ</strong> vào tài khoản <strong>CÔNG TY TNHH KIM LONG HOLDINGS</strong> tại <strong>Techcombank</strong>, số tài khoản <strong>656898989</strong>, với nội dung <strong>CNPHO [SĐT] [Tên]</strong>.</p>
               <div class="bank-info">
-                <div class="row"><span class="lbl">Chủ tài khoản</span><span class="val">CÔNG TY TNHH KIM LONG HOLDINGS</span></div>
-                <div class="row"><span class="lbl">Số tài khoản</span><span class="val" id="so-tai-khoan">656898989</span></div>
                 <div class="row"><span class="lbl">Ngân hàng</span><span class="val" id="ten-ngan-hang">Techcombank</span></div>
+                <div class="row"><span class="lbl">Số tài khoản</span><span class="val" id="so-tai-khoan">656898989</span></div>
+                <div class="row"><span class="lbl">Chủ tài khoản</span><span class="val">CÔNG TY TNHH KIM LONG HOLDINGS</span></div>
+              </div>
+              <div class="transfer-box">
+                <div class="transfer-head">
+                  <span class="lbl">Nội dung chuyển khoản</span>
+                  <button class="btn btn-ghost btn-sm" type="button" data-copy="CNPHO [SĐT của bạn] [Họ tên không dấu]">Copy nội dung mẫu</button>
+                </div>
+                <code class="transfer-syntax">CNPHO [Số điện thoại] [Họ tên không dấu]</code>
+                <p class="transfer-example">Ví dụ: <strong>CNPHO 0912345678 NGUYEN VAN A</strong></p>
+              </div>
+              <div class="transfer-warning" role="note">
+                <span class="warn-icon" aria-hidden="true">⚠️</span>
+                <span><strong>Lưu ý:</strong> Không điền địa chỉ Email vào nội dung chuyển khoản vì ngân hàng tự động xóa ký tự @ và dấu chấm. Vui lòng ghi Số điện thoại, sau đó gửi ảnh chuyển khoản kèm Email qua Zalo để kích hoạt.</span>
               </div>
               <div class="step-actions">
                 <button class="btn btn-ghost" type="button" data-copy-target="#so-tai-khoan">Copy số tài khoản</button>
-                <button class="btn btn-ghost" type="button" data-copy="KLH [Email của bạn] [SĐT của bạn]">Copy nội dung chuyển khoản mẫu</button>
               </div>
             </div>
           </div>
 
-          <!-- Bước 3: Nhận quyền đăng nhập -->
+          <!-- Bước 2: Gửi ảnh giao dịch kèm Email qua Zalo -->
           <div class="step">
-            <div class="step-num">3</div>
+            <div class="step-num">2</div>
             <div class="step-body">
-              <h3>Nhận quyền đăng nhập bảo mật OTP</h3>
-              <p>Chỉ sau <strong>15 giây</strong> kể từ khi xác nhận biên lai, bạn nhận quyền đăng nhập Web Docs bảo mật OTP (không cần mật khẩu phức tạp):</p>
-              <p><a class="webdocs-link" href="https://pho-operation-manual.kimlongholdings-ltd.workers.dev" target="_blank" rel="noopener">https://pho-operation-manual.kimlongholdings-ltd.workers.dev</a></p>
+              <h3>Gửi ảnh giao dịch kèm Email qua Zalo</h3>
+              <p>Chụp màn hình <strong>giao dịch thành công</strong> và gửi qua Zalo <strong id="so-zalo">0938983385</strong> kèm <strong>địa chỉ Email đăng ký đọc tài liệu</strong>.</p>
+              <div class="step-actions">
+                <a class="btn btn-emerald btn-lg" href="https://zalo.me/0938983385" target="_blank" rel="noopener">Gửi ảnh chuyển khoản qua Zalo</a>
+                <button class="btn btn-ghost" type="button" data-copy-target="#so-zalo">Copy số Zalo</button>
+              </div>
+              <p style="margin-top:12px; font-size:0.9rem;">Sau khi xác nhận biên lai, bạn nhận quyền đăng nhập Web Docs bảo mật OTP trong <strong>15 giây</strong>: <a class="webdocs-link" href="https://pho-operation-manual.kimlongholdings-ltd.workers.dev" target="_blank" rel="noopener">https://pho-operation-manual.kimlongholdings-ltd.workers.dev</a></p>
             </div>
           </div>
         </div>

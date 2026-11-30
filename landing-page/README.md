@@ -46,15 +46,18 @@ vuông `[...]`). Số Zalo xuất hiện ở 3 nơi: nút bấm Zalo, chữ hi�
 **Khối 5 — Thanh toán (Bước 1 & Bước 2):**
 
 ```html
-<!-- Bước 1: Zalo -->
-<a class="btn btn-emerald btn-lg" href="https://zalo.me/[SO_ZALO]" ...>Đăng ký &amp; Nhận hướng dẫn qua Zalo</a>
-...
-<strong id="so-zalo">[SO_ZALO]</strong>
-
-<!-- Bước 2: Chuyển khoản vào tài khoản doanh nghiệp -->
+<!-- Bước 1: Chuyển khoản vào tài khoản doanh nghiệp -->
 <span class="val">CÔNG TY TNHH KIM LONG HOLDINGS</span>   <!-- chủ tài khoản: cố định -->
 <span class="val" id="so-tai-khoan">[SO_TAI_KHOAN]</span>
 <span class="val" id="ten-ngan-hang">[TEN_NGAN_HANG]</span>
+
+<!-- Nội dung chuyển khoản: không dùng Email -->
+<code class="transfer-syntax">CNPHO [Số điện thoại] [Họ tên không dấu]</code>
+
+<!-- Bước 2: Gửi biên lai qua Zalo -->
+<a class="btn btn-emerald btn-lg" href="https://zalo.me/[SO_ZALO]" ...>Gửi ảnh chuyển khoản qua Zalo</a>
+...
+<strong id="so-zalo">[SO_ZALO]</strong>
 ```
 
 **Chân trang (Footer) — thông tin đơn vị chủ quản:**
@@ -72,12 +75,9 @@ vuông `[...]`). Số Zalo xuất hiện ở 3 nơi: nút bấm Zalo, chữ hi�
 > hiển thị là nút copy tự cập nhật theo. Riêng link Zalo (`href="https://zalo.me/..."`)
 > phải sửa riêng.
 
-Nội dung **“Copy nội dung chuyển khoản mẫu”** là chuỗi cố định để khách tự thay
-SĐT/Email của họ — không cần đổi nếu chưa muốn:
-
-```html
-data-copy="Cẩm nang Phở 499.000đ — SĐT: [SĐT của bạn] — Email nhận tài liệu: [Email của bạn]"
-```
+Nút **“Copy nội dung mẫu”** copy chuỗi cố định
+`CNPHO [SĐT của bạn] [Họ tên không dấu]` — khách chỉ cần thay phần trong ngoặc.
+Không đưa Email vào nội dung chuyển khoản: ngân hàng tự động xóa ký tự `@` và dấu chấm.
 
 ---
 
@@ -85,11 +85,12 @@ data-copy="Cẩm nang Phở 499.000đ — SĐT: [SĐT của bạn] — Email nh�
 
 Trang **không** có form đặt hàng tự động. Toàn bộ thao tác chốt đơn diễn ra qua Zalo:
 
-1. **Bước 1** — Khách bấm nút “Đăng ký & Nhận hướng dẫn qua Zalo” → vào Zalo của bạn
-   để xác nhận thông tin xuất hóa đơn và nhận mã QR chuyển khoản chính thức.
-2. **Bước 2** — Khách chuyển khoản 499.000đ vào tài khoản doanh nghiệp
-   **CÔNG TY TNHH KIM LONG HOLDINGS** với nội dung `SĐT + Email nhận tài liệu`.
-3. **Bước 3** — Bạn xác nhận biên lai, cấp quyền đăng nhập OTP vào Web Docs sau 15 giây.
+1. **Bước 1** — Khách chuyển khoản 499.000đ vào tài khoản doanh nghiệp
+   **CÔNG TY TNHH KIM LONG HOLDINGS** tại Techcombank (STK `656898989`) với nội dung
+   `CNPHO [SĐT] [Họ tên không dấu]`.
+2. **Bước 2** — Khách chụp màn hình giao dịch thành công, gửi qua Zalo `0938983385`
+   kèm địa chỉ Email đăng ký đọc tài liệu.
+3. **Sau xác nhận** — Bạn kiểm tra biên lai, cấp quyền đăng nhập OTP vào Web Docs sau 15 giây.
 
 ---
 

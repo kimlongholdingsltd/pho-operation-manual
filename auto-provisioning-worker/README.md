@@ -4,11 +4,14 @@ Cloudflare Worker nhận webhook biến động số dư từ **SePay.vn**, tự
 
 1. Xác thực API key của SePay.
 2. Lọc giao dịch **tiền vào** có số tiền **≥ 499.000đ** (đổi được bằng `MIN_AMOUNT`).
-3. Trích xuất email khách từ nội dung chuyển khoản có tiền tố `KLH`.
+3. Nếu nội dung chuyển khoản có tiền tố `KLH` kèm email: trích xuất email khách.
 4. Thêm email vào **Cloudflare Zero Trust Access Policy** của Web Docs.
 5. Gửi **email hướng dẫn đăng nhập** qua **Resend**, BCC cho quản trị viên để đối soát.
 
-Ngoài luồng tự động, worker có trang `/admin` để chủ quán **kích hoạt tay bằng điện thoại** khi nhận tiền Techcombank nhưng webhook không trích xuất được email (mục 6).
+Cú pháp chính thức trên Landing Page hiện tại là `CNPHO <SĐT> <Họ tên không dấu>` —
+không chứa email. Với giao dịch `CNPHO`, worker trả `manual_review_needed` và chuyển
+sang luồng **Hybrid**: chủ quán đối soát SePay + Zalo rồi **kích hoạt tay qua `/admin`**
+(mục 6 và mục 8).
 
 Worker này độc lập hoàn toàn với `docs/` và `landing-page/`, không dùng thư viện runtime ngoài.
 
@@ -217,7 +220,7 @@ npm run tail
 
 ## 6. Kích hoạt tay tại `/admin` (mô hình Hybrid)
 
-Dùng khi webhook không trích xuất được email (khách ghi sai cú pháp, nội dung bị ngân hàng cắt) hoặc khi chủ quán muốn kích hoạt ngay trên điện thoại sau khi thấy tiền vào Techcombank.
+Đây là bước **bắt buộc** của luồng `CNPHO` hiện tại: nội dung chuyển khoản không chứa email nên mọi giao dịch đều cần kích hoạt tay. Cũng dùng khi khách ghi cú pháp `KLH` sai, nội dung bị ngân hàng cắt, hoặc khi chủ quán muốn kích hoạt ngay trên điện thoại sau khi thấy tiền vào Techcombank.
 
 1. Mở `https://pho-auto-provisioning.<tên-tài-khoản>.workers.dev/admin` trên điện thoại.
 2. Nhập **email khách hàng** và **mã bảo mật Admin** (giá trị `SEPAY_API_KEY`).
@@ -258,47 +261,75 @@ SePay coi response **2xx** là gửi thành công; **4xx/5xx** sẽ được g�
 
 ---
 
-## 8. Nội dung chuyển khoản khách phải ghi
+## 8. Nội dung chuyển khoản & quy trình kích hoạt Hybrid
 
-Trang bán hàng hướng dẫn:
+### 8.1. Cú pháp chính thức trên Landing Page
+
+Trang bán hàng hướng dẫn khách ghi nội dung chuyển khoản:
 
 ```
-KLH <Email của bạn> <SĐT>
+CNPHO <Số điện thoại> <Họ tên không dấu>
 ```
 
 Ví dụ:
 
 ```
-KLH lan.caotn@gmail.com 0938983385
+CNPHO 0912345678 NGUYEN VAN A
 ```
 
-Worker chấp nhận các biến thể do ngân hàng làm biến dạng nội dung:
+Không đưa địa chỉ Email vào nội dung chuyển khoản: nhiều ngân hàng tự động xóa ký tự
+`@` và dấu chấm, làm nội dung bị sai lệch. Khách gửi Email sau qua Zalo.
 
-| Nội dung nhận được | Email trích xuất |
-|---|---|
-| `KLH lan.caotn@gmail.com` | `lan.caotn@gmail.com` |
-| `KLH lan caotn gmail com` | `lan.caotn@gmail.com` |
-| `KLH lan.caotn AT gmail DOT com` | `lan.caotn@gmail.com` |
-| `KLH lan caotn AT gmail DOT com 0938983385` | `lan.caotn@gmail.com` |
-| `KLH lancao gmail com` | `lancao@gmail.com` |
-| `MBVCB.1234567890.KLH lan.caotn@gmail.com chuyen tien` | `lan.caotn@gmail.com` |
-| `KLH lan caotn congty vn` | `lan.caotn@congty.vn` |
+### 8.2. Worker xử lý giao dịch `CNPHO` như thế nào
 
-Quy tắc xử lý:
+Với cú pháp này, nội dung chuyển khoản **không chứa email**, nên worker:
 
-- Tìm `KLH` không phân biệt hoa thường, không dính chữ cái trước/sau; bỏ qua mã giao dịch ngân hàng đứng trước.
-- Đổi `AT` → `@`, `DOT` → `.` (cả dạng `[at]`, `(at)`).
-- Chuẩn hóa chữ thường, bỏ khoảng trắng quanh `@` và `.`.
-- Bỏ số điện thoại / mã giao dịch thuần số.
-- Nhận diện đuôi phổ biến: `gmail.com`, `yahoo.com`, `outlook.com`, `hotmail.com`, `icloud.com`; hoặc tên miền 2 cấp ở cuối (`congty.vn`, `congty.com.vn`).
-- Khi ngân hàng xóa cả `@` và `.`, các từ của local-part được nối bằng dấu chấm: `lan caotn gmail com` → `lan.caotn@gmail.com`.
-- Email cuối cùng phải qua regex RFC-ish; nếu không → `manual_review_needed` + email cảnh báo admin.
+1. Vẫn xác thực SePay và lọc giao dịch tiền vào có số tiền ≥ `MIN_AMOUNT`.
+2. Không trích xuất được email (hàm `extractAndNormalizeEmail` chỉ nhận tiền tố `KLH`).
+3. Trả `200` với `status = manual_review_needed` và gửi email cảnh báo tới `ADMIN_EMAIL`
+   kèm số tiền, mã tham chiếu, thời điểm và nội dung chuyển khoản.
+4. **Không** tự thêm email vào Access Policy và **không** tự gửi email hướng dẫn.
+
+Đây là hành vi đúng của mô hình **Hybrid**: giao dịch `CNPHO` được đối soát thủ công
+rồi kích hoạt qua `/admin`, không cần sửa logic Worker.
+
+> Cú pháp cũ `KLH <Email> <SĐT>` vẫn được code nhận diện và tự động cấp quyền nếu
+> nội dung có email hợp lệ. Tuy nhiên Landing Page hiện không hướng dẫn khách dùng
+> cú pháp này; chỉ dùng khi cần chạy tự động hoàn toàn và chấp nhận rủi ro ngân hàng
+> làm biến dạng email.
+
+### 8.3. Quy trình kích hoạt Hybrid qua `/admin`
+
+1. **Khách chuyển khoản** 499.000đ vào Techcombank (STK `656898989` — CÔNG TY TNHH
+   KIM LONG HOLDINGS) với nội dung `CNPHO <SĐT> <Họ tên không dấu>`.
+2. **Khách gửi minh chứng qua Zalo** `0938983385`: ảnh chụp giao dịch thành công +
+   địa chỉ Email đăng ký đọc tài liệu.
+3. **Admin đối soát** giao dịch trên SePay (số tiền, thời gian, mã tham chiếu) và email
+   cảnh báo `manual_review_needed` do Worker gửi.
+4. **Admin kích hoạt** tại `https://pho-auto-provisioning.<tên-tài-khoản>.workers.dev/admin`:
+   nhập email khách + mã bảo mật Admin (`SEPAY_API_KEY`) → bấm
+   **Kích hoạt quyền truy cập & Gửi Email**.
+5. **Xác nhận**: email nằm trong Access Policy, khách nhận thư hướng dẫn (kiểm tra cả
+   Spam), admin nhận BCC; dùng nút copy tin nhắn Zalo để phản hồi khách.
+
+Chi tiết giao diện và các trường hợp lỗi của `/admin`: xem mục 6.
+
+### 8.4. Bảng đối chiếu nhanh
+
+| Nội dung chuyển khoản | Worker xử lý | Cách hoàn tất |
+|---|---|---|
+| `CNPHO 0912345678 NGUYEN VAN A` | `manual_review_needed` + cảnh báo admin | Đối soát SePay + Zalo → kích hoạt `/admin` (mục 6) |
+| `KLH lan.caotn@gmail.com 0938983385` | `provisioned` (tự động) | Email tự động vào Access Policy + thư hướng dẫn |
+| Tiền ra / dưới ngưỡng | `ignored` | Không cấp quyền; liên hệ khách nếu cần |
 
 **Giới hạn cần biết:**
 
-- Nhiều ngân hàng giới hạn độ dài nội dung chuyển khoản (khoảng 79 ký tự). Email dài + SĐT có thể bị cắt → worker không trích xuất được → admin xử lý tay.
-- Nếu ngân hàng xóa sạch dấu chấm, worker không thể biết địa chỉ gốc là `lancaotn@` hay `lan.caotn@`; heuristic nối bằng dấu chấm theo khoảng trắng. Vì vậy landing page khuyến khích khách ghi rõ email.
-- Chỉ xử lý **một** địa chỉ email đầu tiên trong nội dung.
+- Nội dung `CNPHO` chỉ có SĐT và họ tên; email lấy từ Zalo nên admin phải đối soát để
+  tránh kích hoạt nhầm người.
+- Nhiều ngân hàng giới hạn độ dài nội dung chuyển khoản (khoảng 79 ký tự). Họ tên dài
+  có thể bị cắt nhưng không ảnh hưởng: worker không đọc tên trong cú pháp `CNPHO`.
+- Hệ thống không tự đọc ảnh chuyển khoản; admin phải kiểm tra số tiền và thời điểm
+  trước khi bấm kích hoạt.
 
 ---
 
@@ -308,7 +339,7 @@ Quy tắc xử lý:
 |---|---|---|
 | 200 | `provisioned` | Đã thêm email vào policy (hoặc đã có sẵn) và gửi email hướng dẫn |
 | 200 | `ignored` | Tiền ra / dưới ngưỡng / số tiền không hợp lệ — không xử lý, không retry |
-| 200 | `manual_review_needed` | Không trích xuất được email; đã cảnh báo admin |
+| 200 | `manual_review_needed` | Không trích xuất được email (thường gặp với cú pháp `CNPHO`); đã cảnh báo admin để kích hoạt qua `/admin` |
 | 400 | `invalid_json` | Body không phải JSON |
 | 401 | `unauthorized` | Thiếu hoặc sai `Authorization: Apikey ...` |
 | 404 | `not_found` | Sai đường dẫn |
@@ -340,7 +371,8 @@ Ví dụ response thành công:
 | `PUT ... 400` | Cấu trúc policy thay đổi (ví dụ include dùng `everyone`) | Mở policy trên dashboard kiểm tra; báo kỹ thuật |
 | Resend `403` / `domain not verified` | Tên miền gửi chưa xác minh, `SENDER_EMAIL` sai domain | Xác minh domain, sửa `SENDER_EMAIL` |
 | Khách báo không nhận email | Vào Spam/Quảng cáo; email sai do nội dung bị cắt | Kiểm tra log `provisioned`, gửi lại tay hoặc bảo khách xem Spam |
-| `manual_review_needed` liên tục | Khách không ghi `KLH` hoặc email sai/thiếu | Cấp quyền tay trên Zero Trust, nhắc khách đúng cú pháp |
+| `manual_review_needed` với nội dung `CNPHO` | Bình thường: cú pháp mới không chứa email | Đối soát SePay + Zalo rồi kích hoạt qua `/admin` (mục 6) |
+| `manual_review_needed` với nội dung `KLH` | Email sai/thiếu hoặc bị ngân hàng cắt | Kích hoạt tay qua `/admin`, nhắc khách gửi email qua Zalo |
 | Khách nhận 2 email | SePay retry sau khi lần trước đã gửi mail nhưng response bị timeout | Chấp nhận được; policy không bị trùng. Có thể bổ sung idempotency bằng KV sau |
 | Đã cấp quyền nhưng khách chưa vào được | Access cache vài giây; sai email | Chờ 10–30 giây, đối chiếu đúng email trong policy |
 
@@ -358,7 +390,7 @@ npm run tail
 - **Không commit file `.dev.vars`** hoặc dán secret vào README/chat. Secret chỉ nạp bằng `npx wrangler secret put` (hoặc Dashboard → Worker → Settings → Variables and Secrets).
 - **Xoay khóa định kỳ**: tạo key mới ở SePay/Cloudflare/Resend → `wrangler secret put` → thu hồi key cũ.
 - **Hoàn tiền**: worker không tự thu hồi quyền. Khi hoàn tiền, vào Zero Trust → Access → Application → Policy, xóa email khách khỏi `include`.
-- **Tặng/thanh toán hộ**: bất kỳ ai chuyển đúng số tiền và ghi email của người khác đều cấp quyền cho email đó — đúng thiết kế bán hàng, nhưng cần biết khi đối soát.
+- **Tặng/thanh toán hộ**: với cú pháp cũ `KLH`, bất kỳ ai chuyển đúng số tiền và ghi email của người khác đều được cấp quyền tự động. Với luồng `CNPHO` + `/admin`, admin đối soát qua Zalo trước khi kích hoạt nên hạn chế được rủi ro này; vẫn phải kiểm tra email khớp với người chuyển tiền.
 - **Giám sát**: bật log/observability trên Worker; theo dõi tỷ lệ `manual_review_needed` và lỗi `500` mỗi tuần.
 - **Không trả nội dung chuyển khoản ra ngoài** ngoại trừ response cho SePay và email cảnh báo nội bộ.
 
@@ -372,13 +404,14 @@ npm run tail
 - [ ] Mở `/admin` trên điện thoại: nhập sai mật khẩu → `401`, email sai định dạng → `400`.
 - [ ] Kích hoạt tay một email thử từ `/admin`: email nằm trong policy, nhận được thư hướng dẫn, nút copy Zalo dán ra đúng nội dung.
 - [ ] Webhook SePay trỏ đúng URL, xác thực API Key, sự kiện tiền vào.
-- [ ] Chuyển khoản thử 499.000đ với nội dung `KLH <email thử> <SĐT>`:
-  - [ ] Email thử nằm trong Access Policy.
-  - [ ] Email hướng dẫn tới hộp thư (kiểm tra cả Spam).
-  - [ ] Admin nhận BCC.
+- [ ] Chuyển khoản thử 499.000đ với nội dung `CNPHO 0912345678 NGUYEN VAN A`:
+  - [ ] Worker trả `200` + `manual_review_needed`, admin nhận email cảnh báo.
+  - [ ] Kích hoạt email thử qua `/admin` → email nằm trong Access Policy.
+  - [ ] Email hướng dẫn tới hộp thư (kiểm tra cả Spam), admin nhận BCC.
   - [ ] Đăng nhập Web Docs bằng OTP thành công.
-- [ ] Chuyển khoản thử sai cú pháp → admin nhận cảnh báo `manual_review_needed`.
-- [ ] Đã cập nhật landing page với cú pháp `KLH <Email của bạn> <SĐT>`.
+- [ ] Chuyển khoản thử với nội dung `KLH <email thử> <SĐT>` (kiểm tra nhánh tự động):
+  - [ ] Worker trả `200` + `provisioned`, email tự động nằm trong Access Policy.
+- [ ] Landing Page đang hướng dẫn đúng cú pháp `CNPHO <SĐT> <Họ tên không dấu>`.
 
 ---
 

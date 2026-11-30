@@ -8,7 +8,7 @@ hero:
   actions:
     - theme: brand
       text: "Bắt đầu đọc Cẩm nang"
-      link: /01-financial-models/investment-decision-300m
+      link: /bat-dau/loi-mo-dau
     - theme: alt
       text: "Tải Bộ Công Cụ Tài Chính Excel"
       link: /downloads/Bo-Cong-Cu-Tai-Chinh-Quan-Pho-v1.1.xlsx
@@ -59,6 +59,11 @@ features:
   </a>
 </div>
 
+## Bắt đầu tại đây
+
+- **[Lời mở đầu](/bat-dau/loi-mo-dau)** — bộ cẩm nang này dành cho ai, ba nguyên tắc xuyên suốt và thứ tự đọc theo vai trò.
+- **[Hướng dẫn đọc & sử dụng biểu mẫu](/bat-dau/huong-dan-doc-va-su-dung-bieu-mau)** — cấu trúc 3 phần, quy tắc điền bảng định lượng COGS (cột định mức cố định vs cột giá nguyên liệu thực tế) kèm bảng mẫu đã điền sẵn.
+
 ## Tải Bộ Công Cụ Tài Chính Excel
 
 Bộ Công Cụ Tài Chính Excel gồm 3 sheet (dự toán vốn 300 triệu · tính giá vốn food cost · hòa vốn theo kênh & dòng tiền 13 tuần) với công thức sống `=SUM`/`=IF` và cảnh báo đỏ khi vượt trần 45% — mở bằng Microsoft Excel hoặc Google Sheets.
@@ -70,3 +75,10 @@ Bộ Công Cụ Tài Chính Excel gồm 3 sheet (dự toán vốn 300 triệu ·
 - **Người lần đầu mở quán** — đọc theo trình tự: *Các bước chuẩn bị* → *Quyết định đầu tư 300 triệu* → toàn bộ quy trình vận hành chuẩn (SOP).
 - **Chủ quán đang vận hành** — in bộ biểu mẫu trong phần *03 · Quy trình vận hành* và chạy checklist hằng ngày.
 - **Đội phát triển phần mềm** — bắt đầu từ *06 · Đặc tả ứng dụng quản lý*, đối chiếu bộ dữ liệu chuẩn hóa trong `01-financial-models/`.
+
+## Liên hệ & hỗ trợ
+
+- **Email:** [kimlongholdings.ltd@gmail.com](mailto:kimlongholdings.ltd@gmail.com)
+- **Zalo:** [0938983385](https://zalo.me/0938983385)
+
+Khi cần hỗ trợ về một con số hoặc biểu mẫu, gửi kèm ảnh chụp bảng đã điền, ngày lấy giá và nguồn giá để được đối chiếu đúng chỗ.

@@ -6,6 +6,11 @@
 
 **Dành cho ai:** người lần đầu mở quán phở/bún bò, chủ quán đang vận hành muốn chuẩn hóa lại quy trình, và đội phát triển phần mềm cần đặc tả dữ liệu gốc.
 
+**Bắt đầu đọc:**
+
+- [`bat-dau/loi-mo-dau.md`](bat-dau/loi-mo-dau.md) — bộ cẩm nang dành cho ai, ba nguyên tắc xuyên suốt, thứ tự đọc theo vai trò.
+- [`bat-dau/huong-dan-doc-va-su-dung-bieu-mau.md`](bat-dau/huong-dan-doc-va-su-dung-bieu-mau.md) — cấu trúc 3 phần, quy tắc điền bảng định lượng COGS (định mức cố định vs giá nguyên liệu thực tế) kèm bảng mẫu đã điền sẵn.
+
 ---
 
 ## Giá trị cốt lõi
@@ -142,6 +147,7 @@ Toàn bộ 20 ghi chú thực chiến ban đầu, giữ nguyên làm nguồn tha
 | **v1.2.0** | Xuất bản Web Docs thương mại bằng VitePress (trang chủ, tìm kiếm toàn văn tiếng Việt, tải Excel). |
 | **v1.2.1** | Sửa lỗi tải trực tiếp file Excel bị 404 (đuôi .xlsx bị SPA router chặn). |
 | **v1.2.2** | Việt hóa thuật ngữ F&B cho chủ quán, khóa giao diện sáng và sửa dứt điểm lỗi 404 khi tải file Excel. |
+| **v1.2.3** | Đồng bộ email hỗ trợ `kimlongholdings.ltd@gmail.com` (kèm `reply_to` trên email Resend); thêm chương *Hướng dẫn đọc & sử dụng biểu mẫu* ngay sau Lời mở đầu; chuyển menu Web Docs sang ngăn kéo hamburger trên iPad, khung đọc 75ch và bọc bảng cuộn ngang. |
 
 ---
 

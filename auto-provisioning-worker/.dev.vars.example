@@ -12,5 +12,7 @@ CF_ACCESS_APP_ID=thay_bang_access_app_id
 CF_ACCESS_POLICY_ID=thay_bang_access_policy_id
 
 RESEND_API_KEY=thay_bang_api_key_resend
+# SENDER_EMAIL phải thuộc tên miền đã xác thực trên Resend (mxos.vn).
+# Khách bấm Reply sẽ về hòm thư hỗ trợ qua trường reply_to trong code.
 SENDER_EMAIL=sale@mxos.vn
-ADMIN_EMAIL=info@mxos.vn
+ADMIN_EMAIL=kimlongholdings.ltd@gmail.com

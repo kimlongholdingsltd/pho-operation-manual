@@ -47,6 +47,16 @@ const tagExcelDownload = (html: string): string =>
     },
   )
 
+// Bọc mọi bảng Markdown trong khung cuộn ngang. Trên iPad/điện thoại, bảng định
+// lượng nhiều cột sẽ cuộn trong khung thay vì kéo vỡ cả trang.
+const wrapTables = (html: string): string =>
+  html
+    .replace(
+      /<table\b([^>]*)>/g,
+      '<div class="table-scroll" tabindex="0" role="region" aria-label="Bảng dữ liệu — vuốt ngang để xem đủ cột"><table$1>',
+    )
+    .replace(/<\/table>/g, '</table></div>')
+
 export default defineConfig({
   lang: 'vi-VN',
   title: 'Cẩm nang Mở & Vận hành Quán Phở',
@@ -77,8 +87,8 @@ export default defineConfig({
   // Khoá giao diện sáng: tài liệu ấn phẩm ẩm thực, không cần chế độ tối.
   appearance: false,
 
-  // Bảo đảm mọi nút tải Excel đều có thuộc tính download trong HTML tĩnh.
-  transformHtml: tagExcelDownload,
+  // Bọc bảng cuộn ngang + bảo đảm mọi nút tải Excel đều có thuộc tính download.
+  transformHtml: (html) => tagExcelDownload(wrapTables(html)),
 
   vite: {
     publicDir,
@@ -119,6 +129,16 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Trang chủ', link: '/' },
+      {
+        text: 'Bắt đầu',
+        items: [
+          { text: 'Lời mở đầu', link: '/bat-dau/loi-mo-dau' },
+          {
+            text: 'Hướng dẫn đọc & sử dụng biểu mẫu',
+            link: '/bat-dau/huong-dan-doc-va-su-dung-bieu-mau',
+          },
+        ],
+      },
       {
         text: '01 · Tài chính',
         items: [
@@ -214,6 +234,18 @@ export default defineConfig({
     ],
 
     sidebar: {
+      '/bat-dau/': [
+        {
+          text: 'Bắt đầu đọc',
+          items: [
+            { text: 'Lời mở đầu', link: '/bat-dau/loi-mo-dau' },
+            {
+              text: 'Hướng dẫn đọc & sử dụng biểu mẫu',
+              link: '/bat-dau/huong-dan-doc-va-su-dung-bieu-mau',
+            },
+          ],
+        },
+      ],
       '/01-financial-models/': [
         {
           text: '01 · Mô hình tài chính',
@@ -403,7 +435,8 @@ export default defineConfig({
     footer: {
       message:
         'Tài liệu vận hành F&B thực chiến — mọi con số định lượng đều được chuẩn hóa thành dữ liệu rõ ràng, sẵn sàng chuyển thành ứng dụng quản lý.',
-      copyright: '© 2026 · Bộ Cẩm Nang Mở & Vận hành Quán Phở',
+      copyright:
+        '© 2026 · Bộ Cẩm Nang Mở & Vận hành Quán Phở · Hỗ trợ: kimlongholdings.ltd@gmail.com · Zalo 0938983385',
     },
   },
 })

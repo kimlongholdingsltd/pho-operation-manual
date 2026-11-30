@@ -57,7 +57,16 @@ html {
 
 /* ---------- Thân văn bản: độ thở thoáng, chữ mềm ---------- */
 .vp-doc {
-  line-height: 1.75;
+  line-height: 1.65;
+  /* Khung đọc tối ưu: 75 ký tự/dòng, tự căn giữa trên màn hình rộng. */
+  max-width: 75ch;
+  margin-inline: auto;
+}
+
+/* Ghi đè max-width mặc định 688px của VitePress để đúng chuẩn 75ch. */
+.VPDoc .content-container,
+.VPDoc.has-aside .content-container {
+  max-width: 75ch;
 }
 
 .vp-doc h1,
@@ -81,6 +90,29 @@ html {
 }
 
 /* ---------- Bảng: viền mảnh, đầu bảng màu kem, cột số căn phải ---------- */
+/* Khung cuộn ngang do transformHtml bọc quanh mỗi <table>. Bảng rộng hơn màn
+   hình iPad/điện thoại sẽ cuộn trong khung, không kéo vỡ bố cục trang. */
+.vp-doc .table-scroll {
+  width: 100%;
+  max-width: 100%;
+  margin: 1.25rem 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+}
+
+.vp-doc .table-scroll:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+.vp-doc .table-scroll table {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+}
+
 .vp-doc table {
   border-collapse: collapse;
   border-radius: 12px;
@@ -265,4 +297,71 @@ html {
   background: var(--vp-c-brand-soft);
   border: 1px solid #f3ddb0;
   border-radius: 999px;
+}
+
+/* ==========================================================================
+   RESPONSIVE — iPad / máy tính bảng / điện thoại
+   Mục tiêu: thanh điều hướng ngang không còn chen chúc/che chữ trên iPad;
+   toàn bộ menu gom vào ngăn kéo mở/đóng bằng nút hamburger.
+   ========================================================================== */
+
+/* VitePress chỉ hiện hamburger dưới 768px. Nâng ngưỡng lên 1100px để iPad
+   dọc (768–1024) và iPad ngang (1024–1100) dùng ngăn kéo thay vì menu ngang. */
+@media (max-width: 1100px) {
+  .VPNavBarMenu {
+    display: none !important;
+  }
+
+  .VPNavBarHamburger {
+    display: flex !important;
+  }
+
+  /* Nav screen mặc định bị ẩn từ 768px; mở lại trong khoảng tablet. */
+  .VPNavScreen {
+    display: block !important;
+    padding: 0 20px;
+  }
+
+  .VPNavScreen .container {
+    max-width: 100%;
+  }
+
+  .VPNavBarTitle .title {
+    font-size: 15px;
+  }
+}
+
+/* Ngăn kéo sidebar trên tablet/điện thoại: rộng vừa phải, chừa safe-area. */
+@media (max-width: 959px) {
+  .VPSidebar {
+    width: min(86vw, 340px);
+    max-width: 340px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* Giảm padding và cỡ chữ bảng trên điện thoại để đọc trọn nội dung. */
+@media (max-width: 767px) {
+  .VPDoc {
+    padding: 24px 18px 80px;
+  }
+
+  .vp-doc h1 {
+    font-size: 1.7rem;
+    line-height: 1.25;
+  }
+
+  .vp-doc h2 {
+    margin-top: 2rem;
+  }
+
+  .vp-doc table {
+    font-size: 0.85rem;
+  }
+
+  .vp-doc th,
+  .vp-doc td {
+    padding: 0.5rem 0.65rem;
+    white-space: nowrap;
+  }
 }

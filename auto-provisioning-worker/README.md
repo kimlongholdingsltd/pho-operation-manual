@@ -43,7 +43,7 @@ Thứ tự cố ý: **cấp quyền trước, gửi email sau**. Nếu Cloudflar
 |---|---|
 | Cloudflare | Tài khoản đang chạy Worker Web Docs + Zero Trust Access đã bật One-time PIN |
 | SePay | Tài khoản đã liên kết tài khoản ngân hàng, quyền tạo Webhook |
-| Resend | Tài khoản đã xác minh tên miền gửi `kimlongholdings.vn` |
+| Resend | Tài khoản đã xác minh tên miền gửi `mxos.vn` (sender), email hỗ trợ dùng `kimlongholdings.ltd@gmail.com` |
 | Máy local | Node.js ≥ 20 và npm |
 
 > Web Docs phải đang được bảo vệ bằng Access Application có ít nhất một policy. Worker chỉ **thêm email vào policy có sẵn**, không tạo policy mới.
@@ -139,12 +139,16 @@ Lấy `id` của policy đang chứa danh sách email khách → đó là `CF_AC
 
 ### 4.4. `RESEND_API_KEY` và `SENDER_EMAIL`
 
-1. [resend.com](https://resend.com) → **Domains → Add Domain** → nhập `kimlongholdings.vn`.
+1. [resend.com](https://resend.com) → **Domains → Add Domain** → nhập `mxos.vn`.
 2. Thêm các bản ghi DNS (SPF, DKIM) Resend cung cấp, chờ trạng thái **Verified**.
 3. **API Keys → Create API Key** → quyền **Sending access** → copy `re_...`.
 4. `SENDER_EMAIL` phải dùng địa chỉ thuộc tên miền đã xác minh, ví dụ:
-   `Cẩm Nang Quán Phở - Kim Long Holdings <hotro@kimlongholdings.vn>`
-5. Chưa xác minh tên miền? Resend chỉ cho gửi từ `onboarding@resend.dev` tới chính email chủ tài khoản — không dùng được cho khách thật.
+   `Cẩm Nang Quán Phở - Kim Long Holdings <sale@mxos.vn>`
+5. Email hỗ trợ hiển thị cho khách và nhận thư khi bấm Reply là
+   `kimlongholdings.ltd@gmail.com`. Worker luôn gắn `reply_to` vào payload Resend,
+   nên khách bấm Reply sẽ về thẳng hòm thư Gmail này — **không** đặt Gmail vào
+   `SENDER_EMAIL` vì Resend sẽ từ chối.
+6. Chưa xác minh tên miền? Resend chỉ cho gửi từ `onboarding@resend.dev` tới chính email chủ tài khoản — không dùng được cho khách thật.
 
 ### 4.5. `ADMIN_EMAIL`
 

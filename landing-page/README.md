@@ -37,7 +37,7 @@ vuông `[...]`). Số Zalo xuất hiện ở 3 nơi: nút bấm Zalo, chữ hi�
 | `[SO_ZALO]` | Số điện thoại / ID Zalo hỗ trợ | `0901234567` |
 | `[MA_SO_THUE]` | Mã số thuế công ty | `0312345678` |
 | `[DIA_CHI_TRU_SO]` | Địa chỉ trụ sở công ty | `12 Nguyễn Văn A, Q.1, TP.HCM` |
-| `[EMAIL_HO_TRO]` | Email hỗ trợ / xuất hóa đơn | `support@kimlongholdings.com` |
+| `[EMAIL_HO_TRO]` | Email hỗ trợ / xuất hóa đơn | `kimlongholdings.ltd@gmail.com` |
 
 ### Vị trí cụ thể trong `index.html`
 

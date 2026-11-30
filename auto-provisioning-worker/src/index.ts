@@ -25,7 +25,12 @@ interface Env {
 
   /** Resend API key có quyền gửi mail. */
   RESEND_API_KEY: string;
-  /** Ví dụ: `Cẩm Nang Quán Phở - Kim Long Holdings <hotro@kimlongholdings.vn>`. */
+  /**
+   * Địa chỉ gửi BẮT BUỘC thuộc tên miền đã xác thực trên Resend (ví dụ `mxos.vn`).
+   * Ví dụ: `Cẩm Nang Quán Phở - Kim Long Holdings <sale@mxos.vn>`.
+   * Không đặt email Gmail ở đây: Resend sẽ từ chối vì Gmail không phải domain
+   * của bạn. Thư trả lời của khách được điều hướng bằng `reply_to` bên dưới.
+   */
   SENDER_EMAIL?: string;
   /** Email quản trị: nhận BCC đối soát + cảnh báo giao dịch cần xử lý tay. */
   ADMIN_EMAIL?: string;
@@ -69,10 +74,12 @@ const WEBHOOK_PATH = '/webhook/sepay';
 const ADMIN_PATH = '/admin';
 const ADMIN_PROVISION_PATH = '/admin/provision';
 const DEFAULT_MIN_AMOUNT = 499_000;
+// Sender phải nằm trên tên miền đã xác thực với Resend (mxos.vn), KHÔNG dùng Gmail.
 const DEFAULT_SENDER =
-  'Cẩm Nang Quán Phở - Kim Long Holdings <hotro@kimlongholdings.vn>';
+  'Cẩm Nang Quán Phở - Kim Long Holdings <sale@mxos.vn>';
 const DOCS_URL = 'https://pho-operation-manual.kimlongholdings-ltd.workers.dev';
-const SUPPORT_EMAIL = 'hotro@kimlongholdings.vn';
+// Email liên hệ hiển thị cho khách + địa chỉ nhận thư khi khách bấm Reply.
+const SUPPORT_EMAIL = 'kimlongholdings.ltd@gmail.com';
 const SUPPORT_ZALO = '0938983385';
 const WELCOME_SUBJECT =
   '[Kim Long Holdings] Kích hoạt thành công quyền truy cập Cẩm Nang Mở & Vận Hành Quán Phở';
@@ -706,13 +713,16 @@ async function sendWelcomeEmail(env: Env, ctx: WelcomeContext): Promise<void> {
   const payload: Record<string, unknown> = {
     from,
     to: [ctx.email],
+    // Khách bấm Reply → thư về thẳng hòm thư hỗ trợ, không quay lại địa chỉ gửi
+    // trên tên miền đã xác thực (mxos.vn).
+    reply_to: SUPPORT_EMAIL,
     subject: WELCOME_SUBJECT,
     html: buildWelcomeHtml(ctx),
     text: buildWelcomeText(ctx),
   };
+  // BCC admin để đối soát; reply_to vẫn luôn là hòm thư hỗ trợ.
   if (admin && admin.toLowerCase() !== ctx.email.toLowerCase()) {
     payload.bcc = [admin];
-    payload.reply_to = admin;
   }
   await resendSend(env, payload);
 }
@@ -743,6 +753,7 @@ async function sendManualReviewAlert(env: Env, payload: SePayPayload, reason: st
   await resendSend(env, {
     from,
     to: [admin],
+    reply_to: SUPPORT_EMAIL,
     subject: '[Kim Long Holdings] Cần xử lý tay: chuyển khoản chưa trích xuất được email',
     html: `<div style="font-family:Arial,sans-serif;color:#1C1917;line-height:1.6;">
       <h2 style="color:#B45309;margin:0 0 12px;">Chuyển khoản cần xử lý tay</h2>

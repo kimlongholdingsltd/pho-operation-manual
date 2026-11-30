@@ -203,6 +203,59 @@
     .compare td.col-good { color: var(--ink); font-size: 0.93rem; background: #FBFDFB; }
     .compare td.col-good::before { content: '✓  '; color: var(--emerald); font-weight: 800; }
 
+    /* ---------- Ảnh minh họa: khung đổ bóng + chú thích ---------- */
+    .shot { margin: 0; min-width: 0; }
+    .shot-frame {
+      display: block; overflow: hidden; border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong); background: #fff;
+      box-shadow: 0 10px 30px rgba(30,27,24,0.10);
+    }
+    .shot img { width: 100%; height: auto; display: block; }
+    .shot figcaption {
+      margin: 12px auto 0; max-width: 62ch; text-align: center;
+      color: var(--ink-3); font-size: 0.85rem; line-height: 1.6;
+    }
+    .shot figcaption strong { color: var(--ink-2); }
+
+    /* Banner Hero */
+    .hero-figure { margin: 40px auto 0; max-width: 960px; }
+    .hero-figure .shot-frame { box-shadow: 0 24px 64px rgba(30,27,24,0.18); }
+
+    /* Chương 01 · Tài chính */
+    .chapter-panel {
+      display: grid; gap: 26px; align-items: center;
+      background: var(--bg-warm); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 24px 20px;
+    }
+    .chapter-copy h2 { margin: 6px 0 12px; font-size: 1.5rem; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; }
+    .chapter-copy p { margin: 0 0 14px; color: var(--ink-2); font-size: 0.98rem; }
+    .chapter-list { list-style: none; margin: 0; padding: 0; }
+    .chapter-list li { position: relative; padding-left: 26px; margin-bottom: 9px; color: var(--ink-2); font-size: 0.95rem; line-height: 1.6; }
+    .chapter-list li:last-child { margin-bottom: 0; }
+    .chapter-list li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--emerald); font-weight: 800; }
+    .chapter-list strong { color: var(--ink); }
+
+    /* Tính tiện lợi */
+    .convenience { background: var(--bg-warm); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .convenience-grid { display: grid; gap: 28px; align-items: center; }
+    .feature-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .feature-list li {
+      display: flex; gap: 14px; align-items: flex-start;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow-sm);
+    }
+    .feature-list .fi {
+      flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px;
+      background: var(--brand-soft); color: var(--brand);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+    .feature-list .ft { min-width: 0; }
+    .feature-list .ft strong { display: block; color: var(--ink); font-size: 0.98rem; margin-bottom: 2px; }
+    .feature-list .ft p { margin: 0; color: var(--ink-2); font-size: 0.92rem; line-height: 1.6; }
+
+    /* Lộ trình 6 bước */
+    .roadmap-figure { max-width: 896px; margin: 0 auto; }
+
     /* ---------- Khối 5 · Giá & Thanh toán ---------- */
     .pricing { background: var(--bg-warm); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
     .price-card {
@@ -380,10 +433,13 @@
       .trust-bar { grid-template-columns: repeat(4, 1fr); }
       .pain-grid { grid-template-columns: repeat(3, 1fr); }
       .section-head h2 { font-size: 2rem; }
+      .chapter-copy h2 { font-size: 1.75rem; }
     }
     @media (min-width: 900px) {
       .hero h1 { font-size: 3rem; }
       .deliver-grid { grid-template-columns: 1fr 1fr; }
+      .chapter-panel { grid-template-columns: 1.05fr 1fr; gap: 36px; padding: 32px; }
+      .convenience-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
       .footer-inner { flex-direction: row; justify-content: space-between; align-items: flex-start; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -407,28 +463,46 @@
   <main>
     <!-- ======== KHỐI 1 · HERO ======== -->
     <section class="hero">
-      <div class="container hero-inner">
-        <span class="badge badge-emerald"><span class="dot"></span> Ấn bản chuẩn hóa thực chiến · Mẻ nấu 100L</span>
+      <div class="container">
+        <div class="hero-inner">
+          <span class="badge badge-emerald"><span class="dot"></span> Ấn bản chuẩn hóa thực chiến · Mẻ nấu 100L</span>
 
-        <h1>Đừng để 300 triệu tiền vốn “bốc hơi” vì mở quán phở theo cảm tính</h1>
+          <h1>Đừng để 300 triệu tiền vốn “bốc hơi” vì mở quán phở theo cảm tính</h1>
 
-        <p class="lead">
-          Sở hữu trọn bộ <strong>Cẩm Nang Vận Hành Quán Phở Chuẩn Hóa Từ A–Z</strong>
-          (28 tài liệu chuyên sâu + 1 trang tổng quan) kèm <strong>Bộ Công Cụ Tài Chính Excel</strong>
-          — tự tính giá vốn &amp; dòng tiền 13 tuần, đúc kết từ quy trình nấu mẻ 100L thực tế.
-        </p>
+          <p class="lead">
+            Sở hữu trọn bộ <strong>Cẩm Nang Vận Hành Quán Phở Chuẩn Hóa Từ A–Z</strong>
+            (28 tài liệu chuyên sâu + 1 trang tổng quan) kèm <strong>Bộ Công Cụ Tài Chính Excel</strong>
+            — tự tính giá vốn &amp; dòng tiền 13 tuần, đúc kết từ quy trình nấu mẻ 100L thực tế.
+          </p>
 
-        <div class="hero-cta">
-          <a class="btn btn-brand btn-lg" href="#thanh-toan">Nhận Bộ Cẩm Nang Ngay (499.000đ)</a>
-          <a class="btn btn-ghost btn-lg" href="#chi-tiet">Xem chi tiết bên trong có gì</a>
+          <div class="hero-cta">
+            <a class="btn btn-brand btn-lg" href="#thanh-toan">Nhận Bộ Cẩm Nang Ngay (499.000đ)</a>
+            <a class="btn btn-ghost btn-lg" href="#chi-tiet">Xem chi tiết bên trong có gì</a>
+          </div>
+
+          <div class="trust-bar">
+            <div class="trust-item"><span class="check">✓</span> 28 tài liệu chuyên sâu + 1 trang tổng quan</div>
+            <div class="trust-item"><span class="check">✓</span> Định lượng chuẩn mẻ 100L</div>
+            <div class="trust-item"><span class="check">✓</span> File Excel tự động 100%</div>
+            <div class="trust-item"><span class="check">✓</span> Cập nhật trọn đời</div>
+          </div>
         </div>
 
-        <div class="trust-bar">
-          <div class="trust-item"><span class="check">✓</span> 28 tài liệu chuyên sâu + 1 trang tổng quan</div>
-          <div class="trust-item"><span class="check">✓</span> Định lượng chuẩn mẻ 100L</div>
-          <div class="trust-item"><span class="check">✓</span> File Excel tự động 100%</div>
-          <div class="trust-item"><span class="check">✓</span> Cập nhật trọn đời</div>
-        </div>
+        <figure class="shot hero-figure">
+          <span class="shot-frame">
+            <picture>
+              <source type="image/webp"
+                      srcset="assets/optimized/anh-1-hero-800.webp 800w,
+                              assets/optimized/anh-1-hero-1200.webp 1200w,
+                              assets/optimized/anh-1-hero-1600.webp 1600w"
+                      sizes="(min-width: 1000px) 960px, calc(100vw - 40px)" />
+              <img src="assets/optimized/anh-1-hero-1200.jpg" width="2752" height="1536"
+                   alt="Tô phở bò nóng hổi bên chiếc iPad đang mở bảng điều khiển Cẩm nang vận hành quán phở"
+                   fetchpriority="high" decoding="async" />
+            </picture>
+          </span>
+          <figcaption>Tô phở chuẩn mẻ 100L và bảng điều khiển vận hành — mở ngay trên iPad tại quán.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -523,6 +597,96 @@
       </div>
     </section>
 
+    <!-- ======== KHỐI 3B · CHƯƠNG 01 TÀI CHÍNH ======== -->
+    <section id="chuong-01">
+      <div class="container">
+        <div class="chapter-panel">
+          <figure class="shot chapter-media">
+            <span class="shot-frame">
+              <picture>
+                <source type="image/webp"
+                        srcset="assets/optimized/anh-3-ipad-800.webp 800w,
+                                assets/optimized/anh-3-ipad-1200.webp 1200w,
+                                assets/optimized/anh-3-ipad-1600.webp 1600w"
+                        sizes="(min-width: 900px) 520px, calc(100vw - 40px)" />
+                <img src="assets/optimized/anh-3-ipad-1200.jpg" width="2400" height="1792"
+                     alt="Bảng định lượng và tính giá vốn (COGS) tô phở bò với tổng giá vốn 35.963đ/tô"
+                     loading="lazy" decoding="async" />
+              </picture>
+            </span>
+            <figcaption>Bảng định lượng &amp; tính giá vốn (COGS) tô phở bò — mở trực tiếp bằng Excel hoặc Google Sheets, nhập giá chợ là tự ra kết quả.</figcaption>
+          </figure>
+
+          <div class="chapter-copy">
+            <span class="kicker">Chương 01 · Tài chính</span>
+            <h2>Biết chính xác mỗi tô phở lãi bao nhiêu — trước khi bán tô đầu tiên</h2>
+            <p>
+              Bảng định lượng tách từng nguyên liệu: xương ống, thịt nạm, bánh phở, gia vị, hành ngò…
+              Bạn chỉ nhập giá chợ hôm nay, file tự tính giá vốn từng tô, tỷ lệ food cost và số tô hòa vốn.
+            </p>
+            <ul class="chapter-list">
+              <li><strong>Định lượng theo gram</strong> cho mẻ nước dùng 100L, không ước chừng.</li>
+              <li><strong>Tự tính COGS &amp; food cost</strong> từng tô theo giá nguyên liệu địa phương.</li>
+              <li><strong>Cảnh báo đỏ khi food cost vượt trần 45%</strong> để kịp chỉnh giá hoặc định lượng.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== KHỐI 3C · TÍNH TIỆN LỢI ======== -->
+    <section class="convenience" id="tien-loi">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Tính tiện lợi</span>
+          <h2>Sử dụng mọi lúc, mọi nơi — ngay tại quán</h2>
+          <p>Không cần cài app, không cần in giấy. Mở trình duyệt là đọc được quy trình, định lượng và biểu mẫu.</p>
+        </div>
+
+        <div class="convenience-grid">
+          <figure class="shot convenience-media">
+            <span class="shot-frame">
+              <picture>
+                <source type="image/webp"
+                        srcset="assets/optimized/anh-2-cogs-800.webp 800w,
+                                assets/optimized/anh-2-cogs-1200.webp 1200w,
+                                assets/optimized/anh-2-cogs-1600.webp 1600w"
+                        sizes="(min-width: 900px) 500px, calc(100vw - 40px)" />
+                <img src="assets/optimized/anh-2-cogs-1200.jpg" width="2400" height="1792"
+                     alt="Chủ quán phở cầm iPad tra cứu quy trình vận hành ngay tại khu bếp"
+                     loading="lazy" decoding="async" />
+              </picture>
+            </span>
+            <figcaption>Mở Web Docs trên iPad hay điện thoại — tra cứu công thức và checklist ngay khi bếp đang chạy.</figcaption>
+          </figure>
+
+          <ul class="feature-list">
+            <li>
+              <span class="fi" aria-hidden="true">📱</span>
+              <div class="ft">
+                <strong>Mở bằng trình duyệt, không cần cài app</strong>
+                <p>Web Docs chạy trên iPad, điện thoại hay máy tính tiền — chỉ cần có kết nối mạng.</p>
+              </div>
+            </li>
+            <li>
+              <span class="fi" aria-hidden="true">⏱️</span>
+              <div class="ft">
+                <strong>Tra cứu ngay khi bếp đang chạy</strong>
+                <p>Công thức, định lượng và checklist nghiệm thu nằm cùng một chỗ, tìm trong vài giây.</p>
+              </div>
+            </li>
+            <li>
+              <span class="fi" aria-hidden="true">🔄</span>
+              <div class="ft">
+                <strong>Luôn là bản mới nhất</strong>
+                <p>Bản cập nhật hiển thị ngay trên web — không phải tải lại file hay thay giấy đã in.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <!-- ======== KHỐI 4 · BẢNG SO SÁNH ======== -->
     <section id="so-sanh">
       <div class="container">
@@ -569,6 +733,37 @@
             </tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- ======== KHỐI 4B · LỘ TRÌNH 6 BƯỚC ======== -->
+    <section class="roadmap" id="lo-trinh">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Lộ trình triển khai</span>
+          <h2>6 bước từ chuẩn bị đến số hóa quán phở</h2>
+          <p>Đi đúng thứ tự — mỗi bước có quy trình, biểu mẫu và chỉ số kiểm soát đi kèm.</p>
+        </div>
+
+        <figure class="shot roadmap-figure">
+          <span class="shot-frame">
+            <picture>
+              <source type="image/webp"
+                      srcset="assets/optimized/anh-4-lo-trinh-900.webp 900w,
+                              assets/optimized/anh-4-lo-trinh-1400.webp 1400w,
+                              assets/optimized/anh-4-lo-trinh-1900.webp 1900w"
+                      sizes="(min-width: 936px) 896px, calc(100vw - 40px)" />
+              <img src="assets/optimized/anh-4-lo-trinh-1400.jpg" width="2752" height="1536"
+                   alt="Sơ đồ lộ trình 6 bước mở và vận hành quán phở: tài chính, mở quán, quy trình, nhân sự, quản lý, số hóa và phát triển"
+                   loading="lazy" decoding="async" />
+            </picture>
+          </span>
+          <figcaption>
+            Lộ trình 6 bước: <strong>Tài chính &amp; Giá vốn</strong> → <strong>Mở quán &amp; Setup</strong> →
+            <strong>Quy trình</strong> → <strong>Nhân sự &amp; Đào tạo</strong> →
+            <strong>Quản lý &amp; Kiểm soát</strong> → <strong>Số hóa &amp; Phát triển</strong>.
+          </figcaption>
+        </figure>
       </div>
     </section>
 

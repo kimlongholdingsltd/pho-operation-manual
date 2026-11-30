@@ -1,4 +1,4 @@
-# Landing Page Bán Hàng — Cẩm Nang Mở & Vận Hành Quán Phở (v1.3.0)
+# Landing Page Bán Hàng — Cẩm Nang Mở & Vận Hành Quán Phở (v1.4.0)
 
 **URL công khai (đã deploy):** <https://cam-nang-quan-pho.pages.dev>
 
@@ -8,7 +8,9 @@ ra Internet** — khách bấm từ link Bio TikTok / Reels / Zalo vào là đ�
 không cần đăng nhập OTP.
 
 - Công nghệ: **HTML5 + CSS3 (biến CSS, Flexbox/Grid) + Vanilla JavaScript**.
-- Không framework, không font/thư viện ngoài → tải tức thì, nhẹ dưới 0.5 giây trên 4G.
+- Không framework, không font/thư viện ngoài → trang nhẹ, tải nhanh trên 4G.
+- Ảnh minh họa dùng `<picture>` + **WebP responsive** (`srcset` 800/1200/1600w),
+  ảnh Hero tải ưu tiên (`fetchpriority="high"`), các ảnh còn lại `loading="lazy"`.
 - Responsive 100%, **Mobile-first**.
 - **Đơn vị chủ quản:** Công ty TNHH Kim Long Holdings.
 - Chốt đơn theo **Giải pháp 2**: khách nhập Email + SĐT → nhận **mã QR VietQR động**
@@ -18,9 +20,15 @@ không cần đăng nhập OTP.
 
 ```
 landing-page/
-├── index.html   # toàn bộ giao diện + CSS + JS nằm gọn trong 1 file
-└── README.md    # hướng dẫn này
+├── index.html            # toàn bộ giao diện + CSS + JS nằm gọn trong 1 file
+├── assets/               # ảnh gốc chất lượng cao (giữ làm nguồn, không serve trực tiếp)
+│   └── optimized/        # WebP nhiều kích thước + JPEG fallback dùng trên trang
+└── README.md             # hướng dẫn này
 ```
+
+> **Ảnh:** `index.html` chỉ tham chiếu các file trong `assets/optimized/`. Khi thay ảnh
+> gốc trong `assets/`, chạy lại quy trình nén (ImageMagick `convert -resize … -quality 82
+> -define webp:method=6`) để sinh lại bộ WebP/JPEG tương ứng trước khi push.
 
 Toàn bộ CSS và JS được nhúng inline trong `index.html` để deploy chỉ cần **1 file**
 mà vẫn giữ nguyên hiệu ứng (FAQ accordion, copy nhanh, modal xem trước cấu trúc,

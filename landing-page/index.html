@@ -261,6 +261,48 @@
     .transfer-warning strong { color: #5C3808; }
     .transfer-warning .warn-icon { flex-shrink: 0; line-height: 1.5; }
 
+    /* ---------- Form tạo đơn + QR VietQR động ---------- */
+    .step[hidden] { display: none; }
+    .order-form {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 18px 6px; margin-bottom: 12px;
+    }
+    .order-form .field { margin-bottom: 16px; }
+    .order-form label { display: block; font-size: 0.92rem; font-weight: 700; margin-bottom: 6px; }
+    .order-form .req { color: var(--danger); }
+    .order-form input {
+      width: 100%; font-size: 1rem; line-height: 1.4; padding: 13px 14px;
+      border: 1.5px solid var(--border-strong); border-radius: 10px;
+      background: #FFFDFA; color: var(--ink); outline: none;
+      -webkit-appearance: none; appearance: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .order-form input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(180,83,9,0.14); }
+    .order-form input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(185,28,28,0.10); }
+    .field-hint { font-size: 0.84rem; color: var(--ink-3); margin: 6px 0 0; }
+    .form-error {
+      background: #FEF2F2; border: 1px solid #FECACA; color: #7F1D1D;
+      border-radius: 10px; padding: 11px 14px; font-size: 0.9rem; line-height: 1.6;
+      margin: 0 0 14px;
+    }
+    .payment-card {
+      background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius);
+      padding: 16px 18px; margin-bottom: 12px;
+    }
+    .qr-wrap {
+      text-align: center; padding: 12px; background: #fff;
+      border: 1px dashed var(--border-strong); border-radius: var(--radius); margin-bottom: 14px;
+    }
+    .qr-wrap img { width: 100%; max-width: 260px; height: auto; margin: 0 auto; border-radius: 8px; }
+    .payment-card .bank-info { margin-bottom: 12px; }
+    .auto-unlock {
+      background: var(--emerald-soft); border-color: var(--emerald-border);
+      border-left-color: var(--emerald); color: #065F46;
+    }
+    .auto-unlock strong { color: #064E3B; }
+    .support-line { font-size: 0.92rem; color: var(--ink-2); margin: 12px 0 0; }
+    .support-line a { font-weight: 700; }
+
     /* ---------- Khối 6 · FAQ ---------- */
     .faq-list { max-width: 760px; margin: 0 auto; }
     .faq-item { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; background: var(--bg); overflow: hidden; }
@@ -546,46 +588,64 @@
         </div>
 
         <div class="checkout" id="thanh-toan-buoc">
-          <!-- Bước 1: Chuyển khoản vào Techcombank -->
+          <!-- Bước 1: Nhập email + SĐT để sinh mã đơn & QR động -->
           <div class="step">
             <div class="step-num">1</div>
             <div class="step-body">
-              <h3>Chuyển khoản vào Techcombank</h3>
-              <p>Chuyển <strong>499.000đ</strong> vào tài khoản <strong>CÔNG TY TNHH KIM LONG HOLDINGS</strong> tại <strong>Techcombank</strong>, số tài khoản <strong>656898989</strong>, với nội dung <strong>CNPHO [SĐT] [Tên]</strong>.</p>
-              <div class="bank-info">
-                <div class="row"><span class="lbl">Ngân hàng</span><span class="val" id="ten-ngan-hang">Techcombank</span></div>
-                <div class="row"><span class="lbl">Số tài khoản</span><span class="val" id="so-tai-khoan">656898989</span></div>
-                <div class="row"><span class="lbl">Chủ tài khoản</span><span class="val">CÔNG TY TNHH KIM LONG HOLDINGS</span></div>
-              </div>
-              <div class="transfer-box">
-                <div class="transfer-head">
-                  <span class="lbl">Nội dung chuyển khoản</span>
-                  <button class="btn btn-ghost btn-sm" type="button" data-copy="CNPHO [SĐT của bạn] [Họ tên không dấu]">Copy nội dung mẫu</button>
+              <h3>Nhập Email nhận tài liệu &amp; Số điện thoại Zalo</h3>
+              <p>Hệ thống sinh <strong>mã đơn riêng</strong> và <strong>mã QR chuyển khoản động</strong> đúng số tiền. Email bạn nhập là email duy nhất được cấp quyền đọc Web Docs sau khi thanh toán.</p>
+              <form class="order-form" id="order-form" novalidate>
+                <div class="field">
+                  <label for="customer-email">Email nhận tài liệu <span class="req" aria-hidden="true">*</span></label>
+                  <input id="customer-email" name="email" type="email" placeholder="khachhang@gmail.com"
+                         required autocomplete="email" inputmode="email" autocapitalize="none"
+                         autocorrect="off" spellcheck="false" />
+                  <p class="field-hint">Đây là email đăng nhập Web Docs bằng OTP. Kiểm tra kỹ trước khi tạo mã.</p>
                 </div>
-                <code class="transfer-syntax">CNPHO [Số điện thoại] [Họ tên không dấu]</code>
-                <p class="transfer-example">Ví dụ: <strong>CNPHO 0912345678 NGUYEN VAN A</strong></p>
-              </div>
-              <div class="transfer-warning" role="note">
-                <span class="warn-icon" aria-hidden="true">⚠️</span>
-                <span><strong>Lưu ý:</strong> Không điền địa chỉ Email vào nội dung chuyển khoản vì ngân hàng tự động xóa ký tự @ và dấu chấm. Vui lòng ghi Số điện thoại, sau đó gửi ảnh chuyển khoản kèm Email qua Zalo để kích hoạt.</span>
-              </div>
-              <div class="step-actions">
-                <button class="btn btn-ghost" type="button" data-copy-target="#so-tai-khoan">Copy số tài khoản</button>
-              </div>
+                <div class="field">
+                  <label for="customer-phone">Số điện thoại Zalo <span class="req" aria-hidden="true">*</span></label>
+                  <input id="customer-phone" name="phone" type="tel" placeholder="0912345678"
+                         required autocomplete="tel" inputmode="tel" />
+                  <p class="field-hint">Admin dùng số này để hỗ trợ và đối soát khi cần.</p>
+                </div>
+                <p class="form-error" id="order-error" role="alert" hidden></p>
+                <button class="btn btn-brand btn-lg btn-block" id="order-submit" type="submit">Tạo thông tin &amp; Mã QR chuyển khoản</button>
+              </form>
             </div>
           </div>
 
-          <!-- Bước 2: Gửi ảnh giao dịch kèm Email qua Zalo -->
-          <div class="step">
+          <!-- Bước 2: Thanh toán bằng QR động (chỉ hiện sau khi tạo đơn) -->
+          <div class="step" id="payment-step" hidden>
             <div class="step-num">2</div>
             <div class="step-body">
-              <h3>Gửi ảnh giao dịch kèm Email qua Zalo</h3>
-              <p>Chụp màn hình <strong>giao dịch thành công</strong> và gửi qua Zalo <strong id="so-zalo">0938983385</strong> kèm <strong>địa chỉ Email đăng ký đọc tài liệu</strong>.</p>
-              <div class="step-actions">
-                <a class="btn btn-emerald btn-lg" href="https://zalo.me/0938983385" target="_blank" rel="noopener">Gửi ảnh chuyển khoản qua Zalo</a>
-                <button class="btn btn-ghost" type="button" data-copy-target="#so-zalo">Copy số Zalo</button>
+              <h3>Quét mã QR và chuyển khoản</h3>
+              <p>Mở app ngân hàng, quét mã VietQR bên dưới. <strong>Giữ nguyên nội dung chuyển khoản</strong> để hệ thống nhận diện đúng đơn của bạn.</p>
+              <div class="payment-card">
+                <div class="qr-wrap">
+                  <img id="qr-image" alt="Mã QR chuyển khoản VietQR" width="260" height="260" />
+                </div>
+                <div class="bank-info">
+                  <div class="row"><span class="lbl">Ngân hàng</span><span class="val" id="pay-bank">—</span></div>
+                  <div class="row"><span class="lbl">Số tài khoản</span><span class="val" id="pay-account">—</span></div>
+                  <div class="row"><span class="lbl">Chủ tài khoản</span><span class="val" id="pay-account-name">—</span></div>
+                  <div class="row"><span class="lbl">Số tiền</span><span class="val" id="pay-amount">—</span></div>
+                </div>
+                <div class="transfer-box" style="margin-bottom:12px;">
+                  <div class="transfer-head">
+                    <span class="lbl">Nội dung chuyển khoản (bắt buộc giữ nguyên)</span>
+                    <button class="btn btn-ghost btn-sm" type="button" data-copy-target="#pay-content">Copy nội dung</button>
+                  </div>
+                  <code class="transfer-syntax" id="pay-content">CNPHO0000</code>
+                </div>
+                <div class="step-actions">
+                  <button class="btn btn-ghost" type="button" data-copy-target="#pay-account">Copy số tài khoản</button>
+                </div>
               </div>
-              <p style="margin-top:12px; font-size:0.9rem;">Sau khi xác nhận biên lai, bạn nhận quyền đăng nhập Web Docs bảo mật OTP trong <strong>15 giây</strong>: <a class="webdocs-link" href="https://pho-operation-manual.kimlongholdings-ltd.workers.dev" target="_blank" rel="noopener">https://pho-operation-manual.kimlongholdings-ltd.workers.dev</a></p>
+              <div class="transfer-warning auto-unlock" role="note">
+                <span class="warn-icon" aria-hidden="true">✓</span>
+                <span><strong>Tự động mở khóa:</strong> ngay sau khi chuyển khoản thành công, hệ thống đối chiếu mã đơn và <strong>tự gửi email hướng dẫn đăng nhập</strong> tới <strong id="pay-email">email của bạn</strong> — thường trong 1–2 phút. Nhớ kiểm tra cả mục Spam/Quảng cáo.</span>
+              </div>
+              <p class="support-line">Chưa nhận được email sau 10 phút? Liên hệ Zalo <a href="https://zalo.me/0938983385" target="_blank" rel="noopener">0938983385</a> kèm mã đơn <strong id="pay-order-code">—</strong> để được hỗ trợ ngay.</p>
             </div>
           </div>
         </div>
@@ -627,7 +687,7 @@
               <span class="icon">+</span>
             </button>
             <div class="faq-a"><div class="faq-a-inner">
-              Chỉ sau <strong>15 giây</strong> kể từ khi bạn gửi biên lai qua Zalo, chúng tôi kích hoạt tài khoản OTP. Bạn đăng nhập Web Docs và đọc ngay trên điện thoại hoặc máy tính, trọn đời.
+              Ngay khi chuyển khoản thành công, hệ thống đối chiếu mã đơn và <strong>tự động gửi email hướng dẫn đăng nhập</strong> tới email bạn đã đăng ký — thường trong 1–2 phút. Bạn mở email (kiểm tra cả Spam/Quảng cáo), bấm link Web Docs và lấy mã OTP để đọc tài liệu trọn đời.
             </div></div>
           </div>
 
@@ -860,6 +920,125 @@
           }
         });
       });
+
+      /* ---------- 5. Tạo đơn hàng & QR VietQR động ---------- */
+      var ORDER_API = 'https://pho-auto-provisioning.kimlongholdings-ltd.workers.dev/api/orders';
+      var QR_ORIGIN = 'https://img.vietqr.io/';
+      var BANK_NAMES = {
+        MB: 'MB Bank', VCB: 'Vietcombank', TCB: 'Techcombank', ACB: 'ACB',
+        BIDV: 'BIDV', VTB: 'VietinBank', VPB: 'VPBank', TPB: 'TPBank',
+        STB: 'Sacombank', VIB: 'VIB', SHB: 'SHB', MSB: 'MSB', OCB: 'OCB',
+        HDB: 'HDBank', EIB: 'Eximbank', SCB: 'SCB', CAKE: 'Cake by VPBank'
+      };
+      var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+      var orderForm = document.getElementById('order-form');
+      var paymentStep = document.getElementById('payment-step');
+
+      function setOrderError(message, field) {
+        var box = document.getElementById('order-error');
+        if (box) {
+          box.textContent = message || '';
+          box.hidden = !message;
+        }
+        if (message && field) field.focus();
+      }
+
+      function formatAmount(value) {
+        var n = Number(value);
+        return isFinite(n) ? n.toLocaleString('vi-VN') + 'đ' : String(value);
+      }
+
+      function normalizePhoneInput(value) {
+        var digits = value.replace(/[\s.\-()]/g, '');
+        if (digits.indexOf('+84') === 0) digits = '0' + digits.slice(3);
+        else if (digits.indexOf('84') === 0 && digits.length === 11) digits = '0' + digits.slice(2);
+        return digits;
+      }
+
+      function renderPayment(order, email) {
+        document.getElementById('qr-image').src = order.qrUrl;
+        var bankName = BANK_NAMES[order.bankCode] || order.bankCode;
+        document.getElementById('pay-bank').textContent = bankName + ' (' + order.bankCode + ')';
+        document.getElementById('pay-account').textContent = order.bankAccountNo;
+        document.getElementById('pay-account-name').textContent = order.bankAccountName;
+        document.getElementById('pay-amount').textContent = formatAmount(order.amount);
+        document.getElementById('pay-content').textContent = order.orderCode;
+        document.getElementById('pay-email').textContent = email;
+        document.getElementById('pay-order-code').textContent = order.orderCode;
+        paymentStep.hidden = false;
+        if (paymentStep.scrollIntoView) {
+          paymentStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      if (orderForm && paymentStep) {
+        var emailInput = document.getElementById('customer-email');
+        var phoneInput = document.getElementById('customer-phone');
+        var submitBtn = document.getElementById('order-submit');
+
+        [emailInput, phoneInput].forEach(function (input) {
+          if (!input) return;
+          input.addEventListener('input', function () {
+            input.removeAttribute('aria-invalid');
+            setOrderError('');
+          });
+        });
+
+        orderForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          setOrderError('');
+          emailInput.removeAttribute('aria-invalid');
+          phoneInput.removeAttribute('aria-invalid');
+
+          var email = emailInput.value.trim();
+          var phone = normalizePhoneInput(phoneInput.value.trim());
+
+          if (!EMAIL_RE.test(email)) {
+            emailInput.setAttribute('aria-invalid', 'true');
+            setOrderError('Email chưa đúng định dạng. Ví dụ: khachhang@gmail.com', emailInput);
+            return;
+          }
+          if (!/^0\d{9}$/.test(phone)) {
+            phoneInput.setAttribute('aria-invalid', 'true');
+            setOrderError('Số điện thoại chưa đúng. Vui lòng nhập 10 số, ví dụ: 0912345678.', phoneInput);
+            return;
+          }
+
+          var originalLabel = submitBtn.textContent;
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Đang tạo mã đơn…';
+
+          fetch(ORDER_API, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ email: email, phone: phone })
+          })
+            .then(function (res) {
+              return res.json().catch(function () { return {}; }).then(function (data) {
+                if (!res.ok) {
+                  throw new Error((data && data.message) || 'Máy chủ trả lỗi ' + res.status + '.');
+                }
+                return data;
+              });
+            })
+            .then(function (order) {
+              if (!order || !order.orderCode || typeof order.qrUrl !== 'string' ||
+                  order.qrUrl.indexOf(QR_ORIGIN) !== 0) {
+                throw new Error('Dữ liệu đơn hàng trả về không hợp lệ.');
+              }
+              renderPayment(order, email);
+            })
+            .catch(function (err) {
+              var msg = err && err.message ? err.message : 'Không kết nối được máy chủ.';
+              setOrderError(msg + ' Bạn vẫn có thể liên hệ Zalo 0938983385 để được tạo đơn thủ công.');
+            })
+            .then(function () {
+              submitBtn.disabled = false;
+              submitBtn.textContent = originalLabel;
+            });
+        });
+      }
     })();
   </script>
 </body>

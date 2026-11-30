@@ -1,12 +1,21 @@
 /**
  * Cloudflare Worker — pho-auto-provisioning
  *
- * Luồng: SePay.vn gọi webhook khi có biến động số dư
+ * Giải pháp 2 — tự động hóa 100% qua mã đơn gắn với Email + VietQR động.
+ *
+ * Luồng tạo đơn: Landing Page gọi `POST /api/orders` với email + số điện thoại
+ *   → sinh mã `CNPHOxxxx` duy nhất, lưu `order:CNPHOxxxx` vào `ORDERS_KV` (TTL 7 ngày)
+ *   → trả về mã QR VietQR động (đúng số tiền + đúng nội dung chuyển khoản).
+ *
+ * Luồng thanh toán: SePay.vn gọi webhook khi có biến động số dư
  *   → xác thực API key
- *   → lọc giao dịch tiền vào đạt ngưỡng 499.000đ
- *   → trích xuất email khách từ nội dung chuyển khoản (tiền tố KLH)
+ *   → lọc giao dịch tiền vào đạt ngưỡng
+ *   → trích xuất mã đơn `CNPHO[A-Z0-9]{4}` từ nội dung chuyển khoản
+ *   → tra `ORDERS_KV` lấy email khách
  *   → thêm email vào Cloudflare Zero Trust Access Policy
- *   → gửi email hướng dẫn đăng nhập qua Resend.
+ *   → gửi email hướng dẫn đăng nhập qua Resend
+ *   → đánh dấu đơn `completed`.
+ *   → Không khớp mã đơn: gửi email cảnh báo cho admin để xử lý tay.
  *
  * Không dùng thư viện ngoài: toàn bộ là Web API có sẵn trong Workers runtime.
  */
@@ -14,8 +23,20 @@
 interface Env {
   /** API key SePay gửi ở header `Authorization: Apikey <key>`. */
   SEPAY_API_KEY: string;
-  /** Ngưỡng tiền vào tối thiểu (VNĐ), mặc định 499000. */
+  /** Ngưỡng tiền vào tối thiểu (VNĐ). Mặc định lấy `ORDER_AMOUNT`, rồi 499000. */
   MIN_AMOUNT?: string;
+
+  /** KV lưu đơn hàng chờ thanh toán, key `order:CNPHOxxxx`, TTL 7 ngày. */
+  ORDERS_KV: KVNamespace;
+
+  /** Mã ngân hàng chuẩn VietQR (MB, VCB, TCB, ACB...). */
+  BANK_CODE?: string;
+  /** Số tài khoản nhận tiền. */
+  BANK_ACCOUNT_NO?: string;
+  /** Tên chủ tài khoản hiển thị. */
+  BANK_ACCOUNT_NAME?: string;
+  /** Số tiền thanh toán mặc định (VNĐ), mặc định 499000. */
+  ORDER_AMOUNT?: string;
 
   /** Cloudflare API token có quyền Access: Apps and Policies — Edit. */
   CF_API_TOKEN: string;
@@ -70,10 +91,35 @@ interface CloudflareApiResponse<T> {
   result?: T;
 }
 
+interface OrderRecord {
+  email: string;
+  phone: string;
+  status: 'pending' | 'completed';
+  createdAt: string;
+  completedAt?: string;
+}
+
 const WEBHOOK_PATH = '/webhook/sepay';
+const ORDERS_API_PATH = '/api/orders';
 const ADMIN_PATH = '/admin';
 const ADMIN_PROVISION_PATH = '/admin/provision';
 const DEFAULT_MIN_AMOUNT = 499_000;
+const DEFAULT_ORDER_AMOUNT = 499_000;
+const ORDER_KEY_PREFIX = 'order:';
+const ORDER_PREFIX = 'CNPHO';
+/** Mã đơn: CNPHO + 4 ký tự số/chữ in hoa. */
+const ORDER_CODE_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const ORDER_CODE_SUFFIX_LENGTH = 4;
+/** Đơn hàng tự hết hạn sau 7 ngày kể từ lúc tạo. */
+const ORDER_TTL_SECONDS = 7 * 24 * 60 * 60;
+
+/** Domain được phép gọi `POST /api/orders` từ trình duyệt. */
+const CORS_ORIGIN_RULES: RegExp[] = [
+  /^https:\/\/cam-nang-quan-pho\.pages\.dev$/,
+  /^https?:\/\/localhost(?::\d{2,5})?$/,
+  /^https?:\/\/127\.0\.0\.1(?::\d{2,5})?$/,
+];
+
 // Sender phải nằm trên tên miền đã xác thực với Resend (mxos.vn), KHÔNG dùng Gmail.
 const DEFAULT_SENDER =
   'Cẩm Nang Quán Phở - Kim Long Holdings <sale@mxos.vn>';
@@ -122,6 +168,127 @@ function requireEnv(env: Env, key: keyof Env): string {
     throw new Error(`Thiếu biến môi trường bắt buộc: ${String(key)}`);
   }
   return value.trim();
+}
+
+// ---------------------------------------------------------------------------
+// CORS cho Landing Page (chỉ domain công khai + localhost)
+// ---------------------------------------------------------------------------
+
+function allowedCorsOrigin(request: Request): string | null {
+  const origin = request.headers.get('Origin');
+  if (!origin) return null;
+  return CORS_ORIGIN_RULES.some((rule) => rule.test(origin)) ? origin : null;
+}
+
+function corsHeaders(origin: string): Record<string, string> {
+  return {
+    'access-control-allow-origin': origin,
+    'access-control-allow-methods': 'POST, OPTIONS',
+    'access-control-allow-headers': 'content-type',
+    'access-control-max-age': '86400',
+    vary: 'Origin',
+  };
+}
+
+/** Gắn CORS vào response (chỉ khi Origin nằm trong danh sách cho phép). */
+function withCors(request: Request, response: Response): Response {
+  const origin = allowedCorsOrigin(request);
+  if (!origin) return response;
+  const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(corsHeaders(origin))) {
+    headers.set(key, value);
+  }
+  return new Response(response.body, { status: response.status, headers });
+}
+
+// ---------------------------------------------------------------------------
+// Đơn hàng: sinh mã, chuẩn hóa dữ liệu, cấu hình ngân hàng
+// ---------------------------------------------------------------------------
+
+function resolveOrderAmount(env: Env): number {
+  const parsed = Number(env.ORDER_AMOUNT);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : DEFAULT_ORDER_AMOUNT;
+}
+
+function resolveMinAmount(env: Env): number {
+  const raw = env.MIN_AMOUNT ?? env.ORDER_AMOUNT;
+  if (raw === undefined) return DEFAULT_MIN_AMOUNT;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_MIN_AMOUNT;
+}
+
+interface BankConfig {
+  bankCode: string;
+  bankAccountNo: string;
+  bankAccountName: string;
+  amount: number;
+}
+
+/** Đọc cấu hình ngân hàng từ biến môi trường; null nếu thiếu. */
+function resolveBankConfig(env: Env): BankConfig | null {
+  const bankCode = env.BANK_CODE?.trim();
+  const bankAccountNo = env.BANK_ACCOUNT_NO?.trim();
+  const bankAccountName = env.BANK_ACCOUNT_NAME?.trim();
+  if (!bankCode || !bankAccountNo || !bankAccountName) return null;
+  return { bankCode, bankAccountNo, bankAccountName, amount: resolveOrderAmount(env) };
+}
+
+/** Sinh mã đơn `CNPHOxxxx` (4 ký tự A–Z/0–9 ngẫu nhiên bảo mật). */
+function generateOrderCode(): string {
+  const bytes = new Uint8Array(ORDER_CODE_SUFFIX_LENGTH);
+  crypto.getRandomValues(bytes);
+  let suffix = '';
+  for (const byte of bytes) {
+    suffix += ORDER_CODE_ALPHABET[byte % ORDER_CODE_ALPHABET.length];
+  }
+  return `${ORDER_PREFIX}${suffix}`;
+}
+
+/** Sinh mã chưa tồn tại trong KV; thử tối đa 8 lần. */
+async function generateUniqueOrderCode(kv: KVNamespace): Promise<string> {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const code = generateOrderCode();
+    const existing = await kv.get(`${ORDER_KEY_PREFIX}${code}`);
+    if (existing === null) return code;
+  }
+  throw new Error('Không sinh được mã đơn duy nhất sau 8 lần thử');
+}
+
+/** Chuẩn hóa SĐT Việt Nam: bỏ khoảng trắng/dấu, +84 → 0, yêu cầu 10 số bắt đầu bằng 0. */
+function normalizePhone(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  let digits = raw.trim().replace(/[\s.\-()]/g, '');
+  if (!digits) return null;
+  if (digits.startsWith('+84')) digits = `0${digits.slice(3)}`;
+  else if (digits.startsWith('84') && digits.length === 11) digits = `0${digits.slice(2)}`;
+  if (!/^0\d{9}$/.test(digits)) return null;
+  return digits;
+}
+
+// ---------------------------------------------------------------------------
+// Trích xuất mã đơn từ nội dung chuyển khoản
+// ---------------------------------------------------------------------------
+
+const ORDER_CODE_SOURCE = `${ORDER_PREFIX}[A-Z0-9]{${ORDER_CODE_SUFFIX_LENGTH}}`;
+
+/**
+ * Trích xuất mọi mã đơn `CNPHOxxxx` (không phân biệt hoa/thường) trong nội dung.
+ * Bỏ qua chuỗi dài hơn để tránh cắt nhầm mã khác (ví dụ `CNPHO8492ABC`).
+ */
+function extractOrderCodes(content: string): string[] {
+  if (typeof content !== 'string' || content.length === 0) return [];
+  const upper = content.toUpperCase();
+  const re = new RegExp(ORDER_CODE_SOURCE, 'g');
+  const codes = new Set<string>();
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(upper)) !== null) {
+    const index = match.index;
+    const before = index > 0 ? upper[index - 1] : '';
+    const after = upper[index + match[0].length] ?? '';
+    if (/[A-Z0-9]/.test(before) || /[A-Z0-9]/.test(after)) continue;
+    codes.add(match[0]);
+  }
+  return [...codes];
 }
 
 // ---------------------------------------------------------------------------
@@ -412,7 +579,7 @@ export function extractAndNormalizeEmail(content: string): string | null {
 }
 
 /** Chuẩn hóa email nhập tay: bỏ khoảng trắng, chữ thường, kiểm tra cấu trúc. */
-function normalizeCustomerEmail(raw: string): string | null {
+function normalizeCustomerEmail(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
@@ -543,14 +710,17 @@ interface WelcomeContext {
   amount?: number;
   referenceCode?: string;
   transactionDate?: string;
+  /** Mã đơn CNPHOxxxx khi khách mua qua luồng QR động. */
+  orderCode?: string;
 }
 
 function buildWelcomeText(ctx: WelcomeContext): string {
   const ref = ctx.referenceCode ? `\nMã tham chiếu: ${ctx.referenceCode}` : '';
+  const orderLine = ctx.orderCode ? `\nMã đơn: ${ctx.orderCode}` : '';
   const paidLine =
     ctx.amount !== undefined
-      ? `Chúng tôi đã nhận được thanh toán ${formatVnd(ctx.amount)} của bạn.${ref}`
-      : `Chúng tôi đã nhận được thanh toán của bạn.${ref}`;
+      ? `Chúng tôi đã nhận được thanh toán ${formatVnd(ctx.amount)} của bạn.${orderLine}${ref}`
+      : `Chúng tôi đã nhận được thanh toán của bạn.${orderLine}${ref}`;
   return [
     'CÔNG TY TNHH KIM LONG HOLDINGS xin chân thành cảm ơn bạn đã tin tưởng đặt mua',
     'Bộ Cẩm Nang Mở & Vận Hành Quán Phở.',
@@ -579,6 +749,10 @@ function buildWelcomeHtml(ctx: WelcomeContext): string {
   const safeRef = ctx.referenceCode ? escapeHtml(ctx.referenceCode) : '';
   const refLine = safeRef
     ? `<tr><td style="padding:4px 0;color:#57534E;font-size:14px;">Mã tham chiếu</td><td align="right" style="padding:4px 0;color:#1C1917;font-size:14px;font-weight:600;">${safeRef}</td></tr>`
+    : '';
+  const safeOrder = ctx.orderCode ? escapeHtml(ctx.orderCode) : '';
+  const orderLine = safeOrder
+    ? `<tr><td style="padding:4px 0;color:#57534E;font-size:14px;">Mã đơn</td><td align="right" style="padding:4px 0;color:#1C1917;font-size:14px;font-weight:600;">${safeOrder}</td></tr>`
     : '';
   const amountRow =
     ctx.amount !== undefined
@@ -623,6 +797,7 @@ function buildWelcomeHtml(ctx: WelcomeContext): string {
                   <td style="padding:18px 20px;">
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                       ${amountRow}
+                      ${orderLine}
                       ${refLine}
                       <tr>
                         <td style="padding:4px 0;color:#57534E;font-size:14px;">Trạng thái</td>
@@ -754,10 +929,10 @@ async function sendManualReviewAlert(env: Env, payload: SePayPayload, reason: st
     from,
     to: [admin],
     reply_to: SUPPORT_EMAIL,
-    subject: '[Kim Long Holdings] Cần xử lý tay: chuyển khoản chưa trích xuất được email',
+    subject: '[Kim Long Holdings] Cần xử lý tay: chuyển khoản chưa khớp mã đơn',
     html: `<div style="font-family:Arial,sans-serif;color:#1C1917;line-height:1.6;">
       <h2 style="color:#B45309;margin:0 0 12px;">Chuyển khoản cần xử lý tay</h2>
-      <p style="margin:0 0 16px;">Worker <strong>pho-auto-provisioning</strong> nhận được tiền vào nhưng không trích xuất được email hợp lệ. Vui lòng cấp quyền thủ công trong Cloudflare Zero Trust và gửi hướng dẫn cho khách.</p>
+      <p style="margin:0 0 16px;">Worker <strong>pho-auto-provisioning</strong> nhận được tiền vào nhưng không khớp được mã đơn <strong>CNPHOxxxx</strong> trong hệ thống. Vui lòng đối soát, cấp quyền thủ công trong Cloudflare Zero Trust và gửi hướng dẫn cho khách.</p>
       <table style="border-collapse:collapse;font-size:14px;">${table}</table>
     </div>`,
     text: rows.map(([label, value]) => `${label}: ${value}`).join('\n'),
@@ -1096,6 +1271,120 @@ async function handleAdminProvision(request: Request, env: Env): Promise<Respons
 }
 
 // ---------------------------------------------------------------------------
+// API tạo đơn hàng (Landing Page gọi)
+// ---------------------------------------------------------------------------
+
+const MAX_ORDER_BODY_BYTES = 4_096;
+
+async function readOrderBody(request: Request): Promise<Record<string, unknown>> {
+  const declared = Number(request.headers.get('content-length') ?? 0);
+  if (Number.isFinite(declared) && declared > MAX_ORDER_BODY_BYTES) {
+    throw new Error('body_too_large');
+  }
+  const text = await request.text();
+  if (text.length > MAX_ORDER_BODY_BYTES) throw new Error('body_too_large');
+  const parsed = JSON.parse(text) as unknown;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('invalid_body');
+  }
+  return parsed as Record<string, unknown>;
+}
+
+async function handleCreateOrder(request: Request, env: Env): Promise<Response> {
+  let body: Record<string, unknown>;
+  try {
+    body = await readOrderBody(request);
+  } catch (error) {
+    const tooLarge = error instanceof Error && error.message === 'body_too_large';
+    return json(
+      {
+        status: tooLarge ? 'body_too_large' : 'invalid_json',
+        message: tooLarge
+          ? 'Dữ liệu gửi lên quá lớn.'
+          : 'Body phải là JSON hợp lệ dạng { "email": "...", "phone": "..." }.',
+      },
+      tooLarge ? 413 : 400,
+    );
+  }
+
+  const email = normalizeCustomerEmail(body.email);
+  if (!email) {
+    return json(
+      {
+        status: 'invalid_email',
+        message: 'Email không hợp lệ. Ví dụ đúng: khachhang@gmail.com',
+      },
+      400,
+    );
+  }
+
+  const phone = normalizePhone(body.phone);
+  if (!phone) {
+    return json(
+      {
+        status: 'invalid_phone',
+        message: 'Số điện thoại không hợp lệ. Vui lòng nhập 10 số, ví dụ: 0912345678.',
+      },
+      400,
+    );
+  }
+
+  const bank = resolveBankConfig(env);
+  if (!bank) {
+    console.error('bank_config_missing');
+    return json(
+      {
+        status: 'bank_not_configured',
+        message: 'Hệ thống chưa cấu hình tài khoản nhận tiền. Vui lòng liên hệ Zalo 0938983385.',
+      },
+      500,
+    );
+  }
+
+  const kv = env.ORDERS_KV;
+  if (!kv) {
+    console.error('orders_kv_missing');
+    return json(
+      {
+        status: 'orders_kv_not_configured',
+        message: 'Hệ thống chưa cấu hình kho đơn hàng. Vui lòng liên hệ Zalo 0938983385.',
+      },
+      500,
+    );
+  }
+
+  const orderCode = await generateUniqueOrderCode(kv);
+  const record: OrderRecord = {
+    email,
+    phone,
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+  };
+  await kv.put(`${ORDER_KEY_PREFIX}${orderCode}`, JSON.stringify(record), {
+    expirationTtl: ORDER_TTL_SECONDS,
+  });
+
+  const qrUrl =
+    `https://img.vietqr.io/image/${encodeURIComponent(bank.bankCode)}-${encodeURIComponent(bank.bankAccountNo)}-compact2.png` +
+    `?amount=${bank.amount}` +
+    `&addInfo=${encodeURIComponent(orderCode)}` +
+    `&accountName=${encodeURIComponent(bank.bankAccountName)}`;
+
+  console.log('order_created', { orderCode });
+  return json(
+    {
+      orderCode,
+      bankCode: bank.bankCode,
+      bankAccountNo: bank.bankAccountNo,
+      bankAccountName: bank.bankAccountName,
+      amount: bank.amount,
+      qrUrl,
+    },
+    201,
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Webhook handler
 // ---------------------------------------------------------------------------
 
@@ -1126,9 +1415,7 @@ async function handleSePayWebhook(request: Request, env: Env): Promise<Response>
     return json({ status: 'ignored', reason: 'invalid_transfer_amount' });
   }
 
-  const configuredMin = Number(env.MIN_AMOUNT ?? DEFAULT_MIN_AMOUNT);
-  const minAmount =
-    Number.isFinite(configuredMin) && configuredMin > 0 ? configuredMin : DEFAULT_MIN_AMOUNT;
+  const minAmount = resolveMinAmount(env);
   if (amount < minAmount) {
     return json({
       status: 'ignored',
@@ -1138,41 +1425,123 @@ async function handleSePayWebhook(request: Request, env: Env): Promise<Response>
     });
   }
 
-  // 2. Trích xuất email từ nội dung chuyển khoản.
+  // 2. Ưu tiên mã đơn CNPHOxxxx trong nội dung chuyển khoản.
   const content = typeof payload.content === 'string' ? payload.content : '';
-  const email = extractAndNormalizeEmail(content);
+  const orderCodes = extractOrderCodes(content);
+  const kv = env.ORDERS_KV;
 
-  if (!email) {
-    try {
-      await sendManualReviewAlert(env, payload, 'Không trích xuất được email hợp lệ từ nội dung KLH');
-    } catch (error) {
-      console.error('manual_review_alert_failed', error);
+  let matchedOrder: { code: string; key: string; record: OrderRecord } | null = null;
+  if (orderCodes.length > 0) {
+    if (!kv) {
+      console.error('orders_kv_missing_on_webhook');
+    } else {
+      for (const code of orderCodes) {
+        const key = `${ORDER_KEY_PREFIX}${code}`;
+        const raw = await kv.get(key);
+        if (!raw) continue;
+        try {
+          const record = JSON.parse(raw) as OrderRecord;
+          if (isNonEmptyString(record?.email)) {
+            matchedOrder = { code, key, record };
+            break;
+          }
+          console.error('order_record_missing_email', code);
+        } catch (error) {
+          console.error('order_record_invalid_json', code, error);
+        }
+      }
     }
+  }
+
+  if (matchedOrder) {
+    const { code, key, record } = matchedOrder;
+
+    // SePay có thể gửi lại webhook: đơn đã xong thì không cấp quyền/gửi mail lần nữa.
+    if (record.status === 'completed') {
+      return json({
+        status: 'already_completed',
+        order_code: code,
+        email: record.email,
+        transaction_id: payload.id ?? null,
+        amount,
+      });
+    }
+
+    // 3. Cấp quyền Zero Trust (lỗi ở đây → 500 để SePay gửi lại webhook).
+    const policyResult = await ensureAccessEmail(env, record.email);
+
+    // 4. Gửi email hướng dẫn (kể cả khi email đã có trong policy).
+    await sendWelcomeEmail(env, {
+      email: record.email,
+      amount,
+      orderCode: code,
+      referenceCode:
+        typeof payload.referenceCode === 'string' ? payload.referenceCode : undefined,
+      transactionDate:
+        typeof payload.transactionDate === 'string' ? payload.transactionDate : undefined,
+    });
+
+    // 5. Đánh dấu đơn hoàn tất. Lỗi KV không được làm SePay gửi lại
+    // (quyền đã cấp + email đã gửi; retry sẽ gửi trùng cho khách).
+    try {
+      const completed: OrderRecord = {
+        ...record,
+        status: 'completed',
+        completedAt: new Date().toISOString(),
+      };
+      await kv.put(key, JSON.stringify(completed), { expirationTtl: ORDER_TTL_SECONDS });
+    } catch (error) {
+      console.error('order_status_update_failed', code, error);
+    }
+
     return json({
-      status: 'manual_review_needed',
-      content,
+      status: 'provisioned',
+      order_code: code,
+      email: record.email,
+      already_present: policyResult.alreadyPresent,
       transaction_id: payload.id ?? null,
       reference_code: payload.referenceCode ?? null,
       amount,
     });
   }
 
-  // 3. Cấp quyền Zero Trust (lỗi ở đây → 500 để SePay gửi lại webhook).
-  const policyResult = await ensureAccessEmail(env, email);
+  // 6. Tương thích cú pháp cũ `KLH <email>` khi không có mã đơn.
+  const legacyEmail = extractAndNormalizeEmail(content);
+  if (legacyEmail) {
+    const policyResult = await ensureAccessEmail(env, legacyEmail);
+    await sendWelcomeEmail(env, {
+      email: legacyEmail,
+      amount,
+      referenceCode:
+        typeof payload.referenceCode === 'string' ? payload.referenceCode : undefined,
+      transactionDate:
+        typeof payload.transactionDate === 'string' ? payload.transactionDate : undefined,
+    });
+    return json({
+      status: 'provisioned',
+      email: legacyEmail,
+      already_present: policyResult.alreadyPresent,
+      transaction_id: payload.id ?? null,
+      reference_code: payload.referenceCode ?? null,
+      amount,
+    });
+  }
 
-  // 4. Gửi email hướng dẫn (kể cả khi email đã có trong policy).
-  await sendWelcomeEmail(env, {
-    email,
-    amount,
-    referenceCode: typeof payload.referenceCode === 'string' ? payload.referenceCode : undefined,
-    transactionDate:
-      typeof payload.transactionDate === 'string' ? payload.transactionDate : undefined,
-  });
-
+  // 7. Không khớp mã đơn nào → cảnh báo admin xử lý tay.
+  const reason =
+    orderCodes.length > 0
+      ? `Mã đơn ${orderCodes.join(', ')} không tìm thấy trong ORDERS_KV (sai mã, đơn quá 7 ngày hoặc nội dung bị ngân hàng cắt).`
+      : 'Không tìm thấy mã đơn CNPHOxxxx trong nội dung chuyển khoản và không có email KLH hợp lệ.';
+  try {
+    await sendManualReviewAlert(env, payload, reason);
+  } catch (error) {
+    console.error('manual_review_alert_failed', error);
+  }
   return json({
-    status: 'provisioned',
-    email,
-    already_present: policyResult.alreadyPresent,
+    status: 'manual_review_needed',
+    reason,
+    order_codes: orderCodes,
+    content,
     transaction_id: payload.id ?? null,
     reference_code: payload.referenceCode ?? null,
     amount,
@@ -1183,6 +1552,15 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
+
+    // CORS preflight cho API tạo đơn từ Landing Page.
+    if (request.method === 'OPTIONS') {
+      const origin = allowedCorsOrigin(request);
+      if (!origin) {
+        return json({ status: 'cors_forbidden', message: 'Origin không được phép' }, 403);
+      }
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
 
     if (path === ADMIN_PATH) {
       if (request.method !== 'GET') {
@@ -1210,6 +1588,35 @@ export default {
         return htmlResponse(
           renderAdminPage({ error: 'Lỗi hệ thống khi kích hoạt. Xem log Worker để biết chi tiết.' }),
           500,
+        );
+      }
+    }
+
+    if (path === ORDERS_API_PATH) {
+      if (request.method !== 'POST') {
+        return withCors(
+          request,
+          json(
+            { status: 'method_not_allowed', message: 'Tạo đơn hàng chỉ chấp nhận POST' },
+            405,
+            { Allow: 'POST' },
+          ),
+        );
+      }
+      try {
+        return withCors(request, await handleCreateOrder(request, env));
+      } catch (error) {
+        console.error('create_order_failed', error);
+        return withCors(
+          request,
+          json(
+            {
+              status: 'error',
+              message:
+                'Không tạo được mã đơn. Vui lòng thử lại hoặc liên hệ Zalo 0938983385.',
+            },
+            500,
+          ),
         );
       }
     }

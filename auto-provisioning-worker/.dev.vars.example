@@ -5,6 +5,13 @@
 SEPAY_API_KEY=thay_bang_api_key_sepay
 MIN_AMOUNT=499000
 
+# Cấu hình ngân hàng cho mã QR động. Khi deploy có thể đặt trong [vars]
+# của wrangler.toml hoặc ghi đè bằng Secret cùng tên trên Dashboard.
+BANK_CODE=TCB
+BANK_ACCOUNT_NO=656898989
+BANK_ACCOUNT_NAME=CÔNG TY TNHH KIM LONG HOLDINGS
+ORDER_AMOUNT=499000
+
 CF_API_TOKEN=thay_bang_api_token_cloudflare
 CF_ACCOUNT_ID=thay_bang_account_id
 # Access App ID là UUID 36 ký tự, KHÁC với CF_ACCOUNT_ID.

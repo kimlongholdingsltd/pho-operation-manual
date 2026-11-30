@@ -1,16 +1,41 @@
 # Cloudflare Worker: tự động cấp quyền Zero Trust sau khi SePay báo tiền vào.
 # Các giá trị bí mật KHÔNG khai báo ở đây — nạp bằng `npx wrangler secret put`.
-# Biến không bí mật (MIN_AMOUNT) có thể đặt trong [vars] bên dưới.
+# Biến không bí mật (ngân hàng, số tiền, ngưỡng) đặt trong [vars] bên dưới và
+# CÓ THỂ ghi đè bằng Secrets trên Cloudflare Dashboard khi cần đổi tài khoản.
 
 name = "pho-auto-provisioning"
 main = "src/index.ts"
 compatibility_date = "2025-01-01"
 workers_dev = true
 
-# Ghi log để tra cứu giao dịch / lỗi Access / lỗi Resend trên dashboard.
+# Ghi log để tra cứu đơn hàng / lỗi Access / lỗi Resend trên dashboard.
 [observability]
 enabled = true
 
+# ---------------------------------------------------------------------------
+# KV lưu đơn hàng chờ thanh toán (key: order:CNPHOxxxx, TTL 7 ngày).
+# Tạo namespace bằng: npx wrangler kv namespace create ORDERS_KV
+# rồi dán id trả về vào bên dưới.
+# ---------------------------------------------------------------------------
+[[kv_namespaces]]
+binding = "ORDERS_KV"
+id = "<DÁN_KV_ID_VÀO_ĐÂY>"
+
+# ---------------------------------------------------------------------------
+# Cấu hình ngân hàng mặc định (VietQR động).
+# Có thể ghi đè từng biến bằng Secret cùng tên trên Dashboard:
+#   Worker → Settings → Variables and Secrets → Add → Secret.
+# Nhờ vậy đổi từ tài khoản cá nhân sang tài khoản công ty chỉ cần sửa
+# biến môi trường, KHÔNG phải sửa code hay deploy lại giao diện.
+# ---------------------------------------------------------------------------
 [vars]
-# Ngưỡng tiền vào tối thiểu (VNĐ). Bỏ comment để đổi, mặc định code là 499000.
+# Mã ngân hàng chuẩn VietQR: MB, VCB, TCB, ACB, BIDV, VTB, VPB...
+BANK_CODE = "TCB"
+# Số tài khoản nhận tiền.
+BANK_ACCOUNT_NO = "656898989"
+# Tên chủ tài khoản hiển thị trên mã QR và trên Landing Page.
+BANK_ACCOUNT_NAME = "CÔNG TY TNHH KIM LONG HOLDINGS"
+# Số tiền thanh toán (VNĐ) — dùng cho mã QR động và ngưỡng tiền vào mặc định.
+ORDER_AMOUNT = "499000"
+# Ngưỡng tiền vào tối thiểu (VNĐ). Bỏ trống để dùng ORDER_AMOUNT.
 # MIN_AMOUNT = "499000"

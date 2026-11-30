@@ -1,4 +1,4 @@
-# Landing Page Bán Hàng — Cẩm Nang Mở & Vận Hành Quán Phở (v1.2.2)
+# Landing Page Bán Hàng — Cẩm Nang Mở & Vận Hành Quán Phở (v1.3.0)
 
 **URL công khai (đã deploy):** <https://cam-nang-quan-pho.pages.dev>
 
@@ -10,8 +10,9 @@ không cần đăng nhập OTP.
 - Công nghệ: **HTML5 + CSS3 (biến CSS, Flexbox/Grid) + Vanilla JavaScript**.
 - Không framework, không font/thư viện ngoài → tải tức thì, nhẹ dưới 0.5 giây trên 4G.
 - Responsive 100%, **Mobile-first**.
-- **Đơn vị chủ quản:** Công ty TNHH Kim Long Holdings — luồng chốt đơn chuyển về Zalo
-  (trang giữ đúng tính chất *website giới thiệu thông tin*, không đặt form đặt hàng tự động).
+- **Đơn vị chủ quản:** Công ty TNHH Kim Long Holdings.
+- Chốt đơn theo **Giải pháp 2**: khách nhập Email + SĐT → nhận **mã QR VietQR động**
+  gắn đúng mã đơn → chuyển khoản → Worker tự cấp quyền Web Docs và gửi email.
 
 ## Cấu trúc
 
@@ -27,74 +28,110 @@ modal điều khoản pháp lý).
 
 ---
 
-## 1. Thay thông tin pháp nhân & thanh toán
+## 1. Luồng chốt đơn tự động (Giải pháp 2)
 
-Mở `index.html`, tìm và thay **6 placeholder** dưới đây (chú ý thay cả dấu ngoặc
-vuông `[...]`). Số Zalo xuất hiện ở 3 nơi: nút bấm Zalo, chữ hiển thị, và chân trang.
+```
+Khách nhập Email + SĐT Zalo
+        │
+        ▼
+POST https://pho-auto-provisioning.kimlongholdings-ltd.workers.dev/api/orders
+        │  { "email": "...", "phone": "0912345678" }
+        ▼
+Worker sinh mã đơn CNPHOxxxx, lưu ORDERS_KV (TTL 7 ngày)
+        │
+        ▼
+Landing Page hiển thị: QR VietQR động + STK + chủ TK + số tiền + nội dung CNPHOxxxx
+        │
+        ▼
+Khách quét QR / chuyển khoản đúng nội dung
+        │
+        ▼
+SePay → Worker /webhook/sepay → khớp mã đơn → tự cấp quyền Zero Trust
+        │                                              + gửi email hướng dẫn
+        ▼
+Khách mở email, đăng nhập Web Docs bằng OTP
+```
 
-| Placeholder | Ý nghĩa | Ví dụ thay bằng |
+**Điểm quan trọng:**
+
+- Số tiền và nội dung chuyển khoản do hệ thống sinh, khách không tự gõ → giảm sai sót.
+- Email khách **không** nằm trong nội dung chuyển khoản (tránh ngân hàng xóa `@`, dấu chấm).
+- Email chỉ được lưu trong Cloudflare KV gắn với mã đơn, tự hết hạn sau 7 ngày.
+- Nếu khách chuyển khoản sai nội dung, Worker gửi cảnh báo cho admin để xử lý tay qua `/admin`.
+
+---
+
+## 2. Cấu hình tài khoản ngân hàng (không sửa HTML)
+
+Toàn bộ thông tin nhận tiền nằm trong **biến môi trường của Worker**
+`auto-provisioning-worker/wrangler.toml` (mục `[vars]`) hoặc Secrets trên Dashboard:
+
+| Biến | Ý nghĩa | Ví dụ |
 |---|---|---|
-| `[SO_TAI_KHOAN]` | Số tài khoản doanh nghiệp nhận tiền | `0123456789` |
-| `[TEN_NGAN_HANG]` | Tên ngân hàng | `Vietcombank` |
-| `[SO_ZALO]` | Số điện thoại / ID Zalo hỗ trợ | `0901234567` |
-| `[MA_SO_THUE]` | Mã số thuế công ty | `0312345678` |
-| `[DIA_CHI_TRU_SO]` | Địa chỉ trụ sở công ty | `12 Nguyễn Văn A, Q.1, TP.HCM` |
-| `[EMAIL_HO_TRO]` | Email hỗ trợ / xuất hóa đơn | `kimlongholdings.ltd@gmail.com` |
+| `BANK_CODE` | Mã ngân hàng chuẩn VietQR | `TCB`, `MB`, `VCB`, `ACB` |
+| `BANK_ACCOUNT_NO` | Số tài khoản nhận tiền | `656898989` |
+| `BANK_ACCOUNT_NAME` | Tên chủ tài khoản hiển thị | `CÔNG TY TNHH KIM LONG HOLDINGS` |
+| `ORDER_AMOUNT` | Số tiền thanh toán (VNĐ) | `499000` |
 
-### Vị trí cụ thể trong `index.html`
+Landing Page **không hard-code** STK/ngân hàng/số tiền — mọi thứ lấy từ response
+của `POST /api/orders`. Muốn đổi từ tài khoản cá nhân sang tài khoản công ty:
+sửa biến môi trường (hoặc `wrangler secret put`), **không cần sửa code giao diện**.
 
-**Khối 5 — Thanh toán (Bước 1 & Bước 2):**
-
-```html
-<!-- Bước 1: Chuyển khoản vào tài khoản doanh nghiệp -->
-<span class="val">CÔNG TY TNHH KIM LONG HOLDINGS</span>   <!-- chủ tài khoản: cố định -->
-<span class="val" id="so-tai-khoan">[SO_TAI_KHOAN]</span>
-<span class="val" id="ten-ngan-hang">[TEN_NGAN_HANG]</span>
-
-<!-- Nội dung chuyển khoản: không dùng Email -->
-<code class="transfer-syntax">CNPHO [Số điện thoại] [Họ tên không dấu]</code>
-
-<!-- Bước 2: Gửi biên lai qua Zalo -->
-<a class="btn btn-emerald btn-lg" href="https://zalo.me/[SO_ZALO]" ...>Gửi ảnh chuyển khoản qua Zalo</a>
-...
-<strong id="so-zalo">[SO_ZALO]</strong>
-```
-
-**Chân trang (Footer) — thông tin đơn vị chủ quản:**
-
-```html
-<strong>Đơn vị chủ quản:</strong> CÔNG TY TNHH KIM LONG HOLDINGS
-<strong>Mã số thuế:</strong> [MA_SO_THUE]
-<strong>Địa chỉ trụ sở:</strong> [DIA_CHI_TRU_SO]
-<strong>Hotline / Zalo hỗ trợ:</strong> [SO_ZALO]
-<strong>Email:</strong> [EMAIL_HO_TRO]
-```
-
-> **Mẹo:** nút **“Copy số tài khoản”** và **“Copy số Zalo”** đọc trực tiếp chữ hiển
-> thị của `#so-tai-khoan` / `#so-zalo`, nên bạn chỉ cần sửa đúng 1 chỗ ở phần chữ
-> hiển thị là nút copy tự cập nhật theo. Riêng link Zalo (`href="https://zalo.me/..."`)
-> phải sửa riêng.
-
-Nút **“Copy nội dung mẫu”** copy chuỗi cố định
-`CNPHO [SĐT của bạn] [Họ tên không dấu]` — khách chỉ cần thay phần trong ngoặc.
-Không đưa Email vào nội dung chuyển khoản: ngân hàng tự động xóa ký tự `@` và dấu chấm.
+> Nếu Worker trả lỗi `bank_not_configured`, nghĩa là thiếu một trong ba biến
+> `BANK_CODE`, `BANK_ACCOUNT_NO`, `BANK_ACCOUNT_NAME`.
 
 ---
 
-## 2. Luồng chốt đơn (quan trọng)
+## 3. API tạo đơn hàng
 
-Trang **không** có form đặt hàng tự động. Toàn bộ thao tác chốt đơn diễn ra qua Zalo:
+**Endpoint:** `POST https://pho-auto-provisioning.kimlongholdings-ltd.workers.dev/api/orders`
 
-1. **Bước 1** — Khách chuyển khoản 499.000đ vào tài khoản doanh nghiệp
-   **CÔNG TY TNHH KIM LONG HOLDINGS** tại Techcombank (STK `656898989`) với nội dung
-   `CNPHO [SĐT] [Họ tên không dấu]`.
-2. **Bước 2** — Khách chụp màn hình giao dịch thành công, gửi qua Zalo `0938983385`
-   kèm địa chỉ Email đăng ký đọc tài liệu.
-3. **Sau xác nhận** — Bạn kiểm tra biên lai, cấp quyền đăng nhập OTP vào Web Docs sau 15 giây.
+Request:
+
+```json
+{ "email": "khachhang@gmail.com", "phone": "0912345678" }
+```
+
+Response `201`:
+
+```json
+{
+  "orderCode": "CNPHO8492",
+  "bankCode": "TCB",
+  "bankAccountNo": "656898989",
+  "bankAccountName": "CÔNG TY TNHH KIM LONG HOLDINGS",
+  "amount": 499000,
+  "qrUrl": "https://img.vietqr.io/image/TCB-656898989-compact2.png?amount=499000&addInfo=CNPHO8492&accountName=..."
+}
+```
+
+- Email phải đúng định dạng; SĐT Việt Nam 10 số (chấp nhận `+84`, khoảng trắng, dấu chấm).
+- CORS chỉ mở cho `https://cam-nang-quan-pho.pages.dev` và `localhost` / `127.0.0.1`.
+- Mã đơn gồm `CNPHO` + 4 ký tự in hoa/số, kiểm tra trùng trong KV trước khi lưu.
+
+Lỗi thường gặp: `400 invalid_email`, `400 invalid_phone`, `500 bank_not_configured`,
+`500 orders_kv_not_configured`.
 
 ---
 
-## 3. Deploy lên Cloudflare Pages (công khai, riêng biệt với Web Docs)
+## 4. Các placeholder còn lại trong `index.html`
+
+Thông tin ngân hàng đã chuyển sang Worker, nhưng **thông tin pháp nhân ở footer**
+vẫn sửa trực tiếp trong `index.html`:
+
+| Nội dung | Vị trí |
+|---|---|
+| Mã số thuế | Khối footer — `Mã số thuế` |
+| Địa chỉ trụ sở | Khối footer — `Địa chỉ trụ sở` |
+| Hotline / Zalo hỗ trợ | Footer + nút Zalo ở bước thanh toán + câu hỗ trợ `0938983385` |
+| Email hỗ trợ | Khối footer — `Email` |
+
+> Số Zalo `0938983385` xuất hiện ở: nút hỗ trợ sau thanh toán, câu “Chưa nhận được email”,
+> và footer. Khi đổi số, sửa cả `href="https://zalo.me/..."` lẫn chữ hiển thị.
+
+---
+
+## 5. Deploy lên Cloudflare Pages (công khai, riêng biệt với Web Docs)
 
 Đây là dự án **tĩnh** nên deploy nhanh, không cần build step. Web Docs nội bộ chạy ở
 worker khác; landing page đã được deploy thành **một dự án Cloudflare Pages riêng**:
@@ -125,7 +162,8 @@ Các bước dưới đây dùng khi cần tạo lại dự án hoặc deploy t�
 ### (Tuỳ chọn) Gắn domain riêng
 
 **Custom domains** → thêm domain riêng (vd: `camnangpho.example.com`) rồi trỏ CNAME
-theo hướng dẫn của Cloudflare.
+theo hướng dẫn của Cloudflare. Khi có domain mới, nhớ bổ sung domain đó vào
+`CORS_ORIGIN_RULES` trong `auto-provisioning-worker/src/index.ts` và deploy lại Worker.
 
 ### Khi cập nhật
 
@@ -134,21 +172,24 @@ theo hướng dẫn của Cloudflare.
 
 ---
 
-## 4. Điều cần kiểm tra trước khi chạy chính thức
+## 6. Kiểm tra trước khi chạy chính thức
 
-1. Đã thay đủ **6 placeholder**: `[SO_TAI_KHOAN]`, `[TEN_NGAN_HANG]`, `[SO_ZALO]`,
-   `[MA_SO_THUE]`, `[DIA_CHI_TRU_SO]`, `[EMAIL_HO_TRO]`.
-2. Link Zalo `https://zalo.me/[SO_ZALO]` trỏ đúng Zalo của bạn (sửa cả 3 chỗ xuất hiện).
-3. Link Web Docs ở Bước 3 (`https://pho-operation-manual.kimlongholdings-ltd.workers.dev`) trỏ đúng domain đang chạy.
-4. Bấm thử: 2 nút CTA cuộn mượt, FAQ đóng/mở, các nút copy hiện “Đã sao chép ✓”,
-   nút “Xem trước cấu trúc cẩm nang” mở modal, 3 link điều khoản pháp lý ở footer mở
-   đúng modal; đóng modal bằng nút ✕ / bấm nền / phím Esc.
-5. Mở https://cam-nang-quan-pho.pages.dev bằng cửa sổ ẩn danh (không đăng nhập OTP) —
-   xác nhận trang vào thẳng và đang chạy đúng bản mới nhất.
+1. Worker đã cấu hình đủ `BANK_CODE`, `BANK_ACCOUNT_NO`, `BANK_ACCOUNT_NAME`,
+   `ORDER_AMOUNT` và binding `ORDERS_KV`; `POST /api/orders` trả `201` kèm `qrUrl`.
+2. Đã thay đúng thông tin pháp nhân ở footer (MST, địa chỉ, Zalo, email).
+3. Link Zalo `https://zalo.me/0938983385` trỏ đúng Zalo hỗ trợ.
+4. Link Web Docs trong email và trong câu hỏi FAQ trỏ đúng domain đang chạy.
+5. Bấm thử trên điện thoại: nhập email sai → hiện lỗi; SĐT sai → hiện lỗi;
+   nhập đúng → hiện QR, STK, chủ TK, số tiền, nội dung `CNPHOxxxx`.
+6. Bấm **Copy nội dung** / **Copy số tài khoản** → hiện “Đã sao chép ✓”.
+7. Quét QR bằng app ngân hàng → số tiền và nội dung được điền sẵn đúng.
+8. Chuyển khoản thử 499.000đ đúng nội dung → nhận email hướng dẫn trong 1–2 phút.
+9. Mở https://cam-nang-quan-pho.pages.dev bằng cửa sổ ẩn danh — xác nhận trang
+   vào thẳng và đang chạy đúng bản mới nhất.
 
 ---
 
-## 5. Quan hệ với Web Docs (`docs/`)
+## 7. Quan hệ với Web Docs (`docs/`)
 
 `landing-page/` **không** bị Web Docs xử lý: thư mục này đã được thêm vào `srcExclude`
 trong `docs/.vitepress/config.mts` (`'landing-page/**'`). Vì vậy chạy

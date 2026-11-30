@@ -14,12 +14,14 @@ enabled = true
 
 # ---------------------------------------------------------------------------
 # KV lưu đơn hàng chờ thanh toán (key: order:CNPHOxxxx, TTL 7 ngày).
-# Tạo namespace bằng: npx wrangler kv namespace create ORDERS_KV
-# rồi dán id trả về vào bên dưới.
+# ID bên dưới thuộc namespace ORDERS_KV của tài khoản Cloudflare đang dùng.
+# Khi tạo namespace ở tài khoản khác, chạy:
+#   npx wrangler kv namespace create ORDERS_KV
+# rồi thay id trả về vào bên dưới.
 # ---------------------------------------------------------------------------
 [[kv_namespaces]]
 binding = "ORDERS_KV"
-id = "<DÁN_KV_ID_VÀO_ĐÂY>"
+id = "aa27fb49b1424f34a2b76706e35e0c7c"
 
 # ---------------------------------------------------------------------------
 # Cấu hình ngân hàng mặc định (VietQR động).

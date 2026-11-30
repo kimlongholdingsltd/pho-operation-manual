@@ -244,11 +244,12 @@ Wrangler in ra `id = "..."` → dán vào `wrangler.toml`:
 ```toml
 [[kv_namespaces]]
 binding = "ORDERS_KV"
-id = "<id vừa tạo>"
+id = "aa27fb49b1424f34a2b76706e35e0c7c"
 ```
 
-> File trong repo đang để placeholder `<DÁN_KV_ID_VÀO_ĐÂY>` để tránh commit nhầm ID
-> của tài khoản khác. Phải thay trước khi `npm run deploy`.
+> `wrangler.toml` trong repo đã trỏ tới namespace `ORDERS_KV` của tài khoản Cloudflare
+> đang dùng (`aa27fb49b1424f34a2b76706e35e0c7c`). Khi tạo namespace ở tài khoản khác,
+> chạy lại lệnh trên và thay `id` tương ứng.
 
 ---
 

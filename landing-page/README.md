@@ -1,5 +1,7 @@
 # Landing Page Bán Hàng — Cẩm Nang Mở & Vận Hành Quán Phở (v1.2.2)
 
+**URL công khai (đã deploy):** <https://cam-nang-quan-pho.pages.dev>
+
 Trang bán hàng **độc lập** (single-page static website), tách biệt hoàn toàn với
 Web Docs nội bộ trong `docs/`. Trang này được thiết kế để **xuất bản công khai
 ra Internet** — khách bấm từ link Bio TikTok / Reels / Zalo vào là đọc và chốt đơn,
@@ -93,8 +95,14 @@ Trang **không** có form đặt hàng tự động. Toàn bộ thao tác chốt
 
 ## 3. Deploy lên Cloudflare Pages (công khai, riêng biệt với Web Docs)
 
-Đây là dự án **tĩnh** nên deploy nhanh, không cần build step. Web Docs nội bộ đang
-chạy ở dự án khác; hãy tạo **một dự án Cloudflare Pages mới** cho riêng `landing-page/`.
+Đây là dự án **tĩnh** nên deploy nhanh, không cần build step. Web Docs nội bộ chạy ở
+worker khác; landing page đã được deploy thành **một dự án Cloudflare Pages riêng**:
+
+- **URL công khai:** https://cam-nang-quan-pho.pages.dev
+- **Tên dự án Pages:** `cam-nang-quan-pho`
+- **Build output directory:** `landing-page`
+
+Các bước dưới đây dùng khi cần tạo lại dự án hoặc deploy từ đầu.
 
 ### Cách 1 — Cloudflare Pages qua Git (khuyến nghị)
 
@@ -103,14 +111,15 @@ chạy ở dự án khác; hãy tạo **một dự án Cloudflare Pages mới** 
 3. Cấu hình build:
    - **Build command:** *(để trống)* — trang tĩnh, không cần build.
    - **Build output directory:** `landing-page`
-4. Nhấn **Save and Deploy**. Cloudflare sẽ serve `landing-page/index.html` ra tên miền
-   con dạng `https://<tên-dự-án>.pages.dev`.
+4. Nhấn **Save and Deploy**. Cloudflare serve `landing-page/index.html` tại
+   `https://cam-nang-quan-pho.pages.dev`.
 
 ### Cách 2 — Upload thủ công (nhanh, không cần Git)
 
 1. **Workers & Pages → Create → Pages → Upload assets**.
 2. Chọn thư mục `landing-page/` trên máy (chỉ cần đúng `index.html`).
-3. Đặt tên dự án, nhấn **Deploy**. Xong — lấy link `*.pages.dev`.
+3. Đặt tên dự án (dùng đúng `cam-nang-quan-pho` nếu muốn giữ URL hiện tại), nhấn
+   **Deploy**. Xong — link công khai dạng `https://cam-nang-quan-pho.pages.dev`.
 
 ### (Tuỳ chọn) Gắn domain riêng
 
@@ -133,6 +142,8 @@ theo hướng dẫn của Cloudflare.
 4. Bấm thử: 2 nút CTA cuộn mượt, FAQ đóng/mở, các nút copy hiện “Đã sao chép ✓”,
    nút “Xem trước cấu trúc cẩm nang” mở modal, 3 link điều khoản pháp lý ở footer mở
    đúng modal; đóng modal bằng nút ✕ / bấm nền / phím Esc.
+5. Mở https://cam-nang-quan-pho.pages.dev bằng cửa sổ ẩn danh (không đăng nhập OTP) —
+   xác nhận trang vào thẳng và đang chạy đúng bản mới nhất.
 
 ---
 

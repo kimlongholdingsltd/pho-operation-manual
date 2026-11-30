@@ -127,6 +127,16 @@ export default defineConfig({
   ],
 
   themeConfig: {
+    // Tiêu đề góc trái thanh nav. Dùng HTML để đổi bản hiển thị theo bề rộng:
+    // màn rộng giữ tên đầy đủ, dưới 1280px rút gọn còn "Cẩm nang Quán Phở"
+    // (xem .site-title-full / .site-title-short trong custom.css).
+    siteTitle:
+      '<span class="site-title-full">Cẩm nang Mở &amp; Vận hành Quán Phở</span>' +
+      '<span class="site-title-short">Cẩm nang Quán Phở</span>',
+
+    // Thanh nav chỉ giữ 4 mục gọn. 6 chương 01–06 gom vào một menu thả xuống
+    // duy nhất, bên trong chia nhóm theo từng chương. Nhờ vậy thanh nav không
+    // bao giờ rộng quá phần còn lại của màn hình (đặc biệt trang có sidebar).
     nav: [
       { text: 'Trang chủ', link: '/' },
       {
@@ -140,90 +150,105 @@ export default defineConfig({
         ],
       },
       {
-        text: '01 · Tài chính',
+        text: 'Nội dung Cẩm nang',
         items: [
           {
-            text: 'Quyết định đầu tư 300 triệu',
-            link: '/01-financial-models/investment-decision-300m',
+            text: '01 · Tài chính',
+            items: [
+              {
+                text: 'Quyết định đầu tư 300 triệu',
+                link: '/01-financial-models/investment-decision-300m',
+              },
+              {
+                text: 'Tỷ lệ giá thành / COGS',
+                link: '/01-financial-models/ty-le-gia-thanh-COGS',
+              },
+            ],
           },
           {
-            text: 'Tỷ lệ giá thành / COGS',
-            link: '/01-financial-models/ty-le-gia-thanh-COGS',
+            text: '02 · Mở quán',
+            items: [
+              {
+                text: 'Các bước chuẩn bị cơ bản',
+                link: '/02-setup-and-location/cac-buoc-chuan-bi-co-ban',
+              },
+              {
+                text: 'Điều kiện tiên quyết',
+                link: '/02-setup-and-location/dieu-kien-tien-quyet',
+              },
+              {
+                text: 'Danh mục thiết bị',
+                link: '/02-setup-and-location/danh-muc-thiet-bi',
+              },
+              {
+                text: 'Yêu cầu máy tính tiền',
+                link: '/02-setup-and-location/thiet-bi-tinh-tien',
+              },
+              {
+                text: 'Chọn vị trí',
+                link: '/02-setup-and-location/nguyen-tac-chon-vi-tri',
+              },
+              {
+                text: 'Tự xây hay nhượng quyền',
+                link: '/02-setup-and-location/nhuong-quyen-hay-khong',
+              },
+            ],
+          },
+          {
+            text: '03 · Quy trình vận hành',
+            items: [
+              { text: 'Chọn xương bò', link: '/03-sop-operations/chon-xuong-bo' },
+              { text: 'Ninh xương lấy nước dùng', link: '/03-sop-operations/ninh-xuong-bo' },
+              { text: 'Chọn bánh phở', link: '/03-sop-operations/chon-banh-pho' },
+              { text: 'Chọn rau thơm', link: '/03-sop-operations/chon-rau-thom' },
+              { text: 'Chọn thịt nạm', link: '/03-sop-operations/chon-thit-nam' },
+              { text: 'Chọn thịt gầu', link: '/03-sop-operations/chon-thit-gau' },
+              { text: 'Chọn & thái thịt tái', link: '/03-sop-operations/chon-thit-tai' },
+              { text: 'Bảo quản thịt tái', link: '/03-sop-operations/bao-quan-thit-tai' },
+              { text: 'Bảo quản thịt chín', link: '/03-sop-operations/bao-quan-thit-chin' },
+              { text: 'Ra tô & giữ nhiệt', link: '/03-sop-operations/ra-to-va-giu-nhiet' },
+            ],
+          },
+          {
+            text: '04 · Nhân sự',
+            items: [
+              {
+                text: 'Tuyển dụng & đào tạo nhân sự',
+                link: '/04-hr-and-training/quy-trinh-tuyen-dung-va-dao-tao',
+              },
+            ],
+          },
+          {
+            text: '05 · Marketing',
+            items: [
+              {
+                text: 'Thiết kế menu & định giá',
+                link: '/05-marketing-launch/nguyen-tac-thiet-ke-menu',
+              },
+              {
+                text: 'Bán online – offline',
+                link: '/05-marketing-launch/ban-online-offline',
+              },
+              {
+                text: 'Chọn khung giờ bán',
+                link: '/05-marketing-launch/chon-gio-ban-hang',
+              },
+              {
+                text: 'Vận hành chưa có thương hiệu',
+                link: '/05-marketing-launch/chua-co-thuong-hieu',
+              },
+            ],
+          },
+          {
+            text: '06 · Đặc tả ứng dụng',
+            items: [
+              {
+                text: 'Kiến trúc hệ thống & đặc tả',
+                link: '/06-app-specifications/system-architecture-and-specs',
+              },
+            ],
           },
         ],
-      },
-      {
-        text: '02 · Mở quán',
-        items: [
-          {
-            text: 'Các bước chuẩn bị cơ bản',
-            link: '/02-setup-and-location/cac-buoc-chuan-bi-co-ban',
-          },
-          {
-            text: 'Điều kiện tiên quyết',
-            link: '/02-setup-and-location/dieu-kien-tien-quyet',
-          },
-          {
-            text: 'Danh mục thiết bị',
-            link: '/02-setup-and-location/danh-muc-thiet-bi',
-          },
-          {
-            text: 'Yêu cầu máy tính tiền',
-            link: '/02-setup-and-location/thiet-bi-tinh-tien',
-          },
-          {
-            text: 'Chọn vị trí',
-            link: '/02-setup-and-location/nguyen-tac-chon-vi-tri',
-          },
-          {
-            text: 'Tự xây hay nhượng quyền',
-            link: '/02-setup-and-location/nhuong-quyen-hay-khong',
-          },
-        ],
-      },
-      {
-        text: '03 · Quy trình vận hành',
-        items: [
-          { text: 'Chọn xương bò', link: '/03-sop-operations/chon-xuong-bo' },
-          { text: 'Ninh xương lấy nước dùng', link: '/03-sop-operations/ninh-xuong-bo' },
-          { text: 'Chọn bánh phở', link: '/03-sop-operations/chon-banh-pho' },
-          { text: 'Chọn rau thơm', link: '/03-sop-operations/chon-rau-thom' },
-          { text: 'Chọn thịt nạm', link: '/03-sop-operations/chon-thit-nam' },
-          { text: 'Chọn thịt gầu', link: '/03-sop-operations/chon-thit-gau' },
-          { text: 'Chọn & thái thịt tái', link: '/03-sop-operations/chon-thit-tai' },
-          { text: 'Bảo quản thịt tái', link: '/03-sop-operations/bao-quan-thit-tai' },
-          { text: 'Bảo quản thịt chín', link: '/03-sop-operations/bao-quan-thit-chin' },
-          { text: 'Ra tô & giữ nhiệt', link: '/03-sop-operations/ra-to-va-giu-nhiet' },
-        ],
-      },
-      {
-        text: '04 · Nhân sự',
-        link: '/04-hr-and-training/quy-trinh-tuyen-dung-va-dao-tao',
-      },
-      {
-        text: '05 · Marketing',
-        items: [
-          {
-            text: 'Thiết kế menu & định giá',
-            link: '/05-marketing-launch/nguyen-tac-thiet-ke-menu',
-          },
-          {
-            text: 'Bán online – offline',
-            link: '/05-marketing-launch/ban-online-offline',
-          },
-          {
-            text: 'Chọn khung giờ bán',
-            link: '/05-marketing-launch/chon-gio-ban-hang',
-          },
-          {
-            text: 'Vận hành chưa có thương hiệu',
-            link: '/05-marketing-launch/chua-co-thuong-hieu',
-          },
-        ],
-      },
-      {
-        text: '06 · Đặc tả ứng dụng',
-        link: '/06-app-specifications/system-architecture-and-specs',
       },
       {
         text: 'Tải Bộ Công Cụ Tài Chính Excel',

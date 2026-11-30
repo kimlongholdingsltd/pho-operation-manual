@@ -305,9 +305,11 @@ html {
    toàn bộ menu gom vào ngăn kéo mở/đóng bằng nút hamburger.
    ========================================================================== */
 
-/* VitePress chỉ hiện hamburger dưới 768px. Nâng ngưỡng lên 1100px để iPad
-   dọc (768–1024) và iPad ngang (1024–1100) dùng ngăn kéo thay vì menu ngang. */
-@media (max-width: 1100px) {
+/* VitePress chỉ hiện hamburger dưới 768px. Nâng ngưỡng lên 1380px để toàn bộ
+   iPad ngang (1180–1366) dùng ngăn kéo thay vì menu ngang. Trên 1380px menu
+   ngang chỉ còn 4 mục gọn (Trang chủ · Bắt đầu · Nội dung Cẩm nang · Tải Excel)
+   nên vừa cả trang có sidebar lẫn trang chủ. */
+@media (max-width: 1380px) {
   .VPNavBarMenu {
     display: none !important;
   }
@@ -324,6 +326,44 @@ html {
 
   .VPNavScreen .container {
     max-width: 100%;
+  }
+
+  /* Menu ngang + flyout đã ẩn nên cắt tràn ở đây là an toàn, không che mất
+     dropdown nào. Hộp tìm kiếm được Teleport ra <body> nên không bị ảnh hưởng. */
+  .VPNavBar .content-body {
+    overflow: hidden;
+  }
+}
+
+/* Trên 1380px: menu ngang hiển thị lại. Cho phép ô tìm kiếm co giãn thay vì
+   đẩy các mục nav tràn ra ngoài mép phải viewport. */
+@media (min-width: 1381px) {
+  .VPNavBar .content-body {
+    min-width: 0;
+  }
+
+  .VPNavBarMenu {
+    flex-shrink: 0;
+  }
+
+  .VPNavBarSearch {
+    min-width: 0;
+  }
+}
+
+/* Tiêu đề site: màn rộng hiển thị đầy đủ, dưới 1280px rút gọn để nhường chỗ
+   cho ô tìm kiếm và menu (tránh tiêu đề chiếm hết chiều ngang thanh nav). */
+.VPNavBarTitle .site-title-short {
+  display: none;
+}
+
+@media (max-width: 1279px) {
+  .VPNavBarTitle .site-title-full {
+    display: none;
+  }
+
+  .VPNavBarTitle .site-title-short {
+    display: inline;
   }
 
   .VPNavBarTitle .title {

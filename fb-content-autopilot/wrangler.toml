@@ -1,0 +1,41 @@
+# Cloudflare Worker: pho-fb-autopilot
+# Tự động viết bài chuyên môn về mở & vận hành quán phở bằng Gemini,
+# đăng lên Facebook Fanpage kèm ảnh, tự bình luận link Landing Page và lưu lịch sử.
+#
+# Secrets KHÔNG khai báo ở đây — nạp bằng `npx wrangler secret put <TÊN>`:
+#   GEMINI_API_KEY · FB_PAGE_ID · FB_PAGE_ACCESS_TOKEN · ADMIN_TRIGGER_SECRET
+
+name = "pho-fb-autopilot"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+# Ghi log mỗi lần chạy Cron / gọi HTTP để tra cứu lỗi Gemini hoặc Facebook.
+[observability]
+enabled = true
+
+# ---------------------------------------------------------------------------
+# Chạy mỗi ngày 1 lần lúc 00:30 UTC = 07:30 sáng giờ Việt Nam (UTC+7).
+# ---------------------------------------------------------------------------
+[triggers]
+crons = ["30 0 * * *"]
+
+# ---------------------------------------------------------------------------
+# KV lưu lịch sử:
+#   posted_topic_ids — mảng ID chủ đề đã đăng (dùng để quay vòng đủ 30 bài).
+#   post_history     — mảng bài đã đăng gần đây (topicId, postId, postedAt...).
+#
+# ID dưới đây thuộc namespace FB_POSTS_KV của tài khoản Cloudflare đang dùng.
+# Khi tạo namespace ở tài khoản khác, chạy:
+#   npx wrangler kv namespace create FB_POSTS_KV
+# rồi thay id trả về vào bên dưới.
+# ---------------------------------------------------------------------------
+[[kv_namespaces]]
+binding = "FB_POSTS_KV"
+id = "a2f6766ef33b437e92dbfb732322f05a"
+
+[vars]
+# Landing Page bán bộ Cẩm nang — dùng cho link tự bình luận dưới mỗi bài.
+LANDING_PAGE_URL = "https://cam-nang-quan-pho.pages.dev"
+# Model Gemini dùng để viết bài. Đổi model chỉ cần sửa biến này.
+GEMINI_MODEL = "gemini-2.5-flash"

@@ -1,0 +1,587 @@
+/**
+ * Cloudflare Worker — pho-fb-autopilot
+ *
+ * Mỗi ngày 1 lần (00:30 UTC = 07:30 giờ Việt Nam) hoặc khi gọi tay `POST /trigger`:
+ *   1. Đọc `posted_topic_ids` trong FB_POSTS_KV, chọn ngẫu nhiên 1 chủ đề chưa đăng.
+ *      Đăng đủ 30 chủ đề thì reset danh sách để quay vòng.
+ *   2. Gọi Gemini API viết bài Facebook 180–250 từ theo giọng chủ quán phở thực chiến.
+ *      KHÔNG chèn link website vào bài chính để Facebook không giảm reach.
+ *   3. Đăng ảnh + caption lên Fanpage qua Graph API `/photos`.
+ *   4. Tự bình luận dưới bài link Landing Page bán Cẩm nang + file Excel.
+ *   5. Lưu lịch sử (`post_history`) và đánh dấu chủ đề đã đăng (`posted_topic_ids`).
+ *
+ * Không dùng thư viện ngoài: toàn bộ là Web API có sẵn trong Workers runtime.
+ */
+
+import { TOPICS, type Topic } from "./topics";
+
+// ---------------------------------------------------------------------------
+// Kiểu dữ liệu môi trường
+// ---------------------------------------------------------------------------
+
+export interface Env {
+  /** KV: `posted_topic_ids` (danh sách ID đã đăng) + `post_history` (lịch sử bài). */
+  FB_POSTS_KV: KVNamespace;
+
+  /** Landing Page bán Cẩm nang — dùng cho link tự bình luận. */
+  LANDING_PAGE_URL: string;
+  /** Model Gemini, mặc định `gemini-2.5-flash`. */
+  GEMINI_MODEL: string;
+
+  /** Secret: API key Google AI Studio (Gemini). */
+  GEMINI_API_KEY: string;
+  /** Secret: ID Fanpage (dãy số). */
+  FB_PAGE_ID: string;
+  /** Secret: Page Access Token còn hạn, có quyền đăng bài + bình luận. */
+  FB_PAGE_ACCESS_TOKEN: string;
+  /** Secret: chuỗi bí mật cho header `Authorization: Bearer ...` của /trigger, /status. */
+  ADMIN_TRIGGER_SECRET: string;
+}
+
+/** Một bài đã đăng — đúng các trường yêu cầu, kèm vài trường phụ để tra cứu. */
+export interface PostHistoryItem {
+  topicId: string;
+  postId: string;
+  postedAt: string;
+  previewText: string;
+  topicTitle: string;
+  chapter: string;
+  commentId?: string;
+  commentError?: string;
+}
+
+export interface AutoPostResult {
+  ok: true;
+  topic: Pick<Topic, "id" | "title" | "chapter" | "imageUrl">;
+  postId: string;
+  commentId: string | null;
+  commentError?: string;
+  previewText: string;
+  wordCount: number;
+  postedAt: string;
+  rotationReset: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Hằng số
+// ---------------------------------------------------------------------------
+
+const GRAPH_VERSION = "v21.0";
+const GRAPH_BASE = `https://graph.facebook.com/${GRAPH_VERSION}`;
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+
+const POSTED_KEY = "posted_topic_ids";
+const HISTORY_KEY = "post_history";
+const HISTORY_LIMIT = 50;
+
+const GEMINI_TIMEOUT_MS = 60_000;
+const FB_TIMEOUT_MS = 30_000;
+
+const MIN_WORDS = 80;
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+
+// ---------------------------------------------------------------------------
+// Kiểu response từ Gemini / Graph API
+// ---------------------------------------------------------------------------
+
+interface GeminiResponse {
+  candidates?: Array<{
+    content?: { parts?: Array<{ text?: string }> };
+    finishReason?: string;
+  }>;
+  promptFeedback?: { blockReason?: string };
+  error?: { code?: number; message?: string; status?: string };
+}
+
+interface GraphError {
+  message?: string;
+  type?: string;
+  code?: number;
+  error_subcode?: number;
+}
+
+interface GraphResponse {
+  id?: string;
+  post_id?: string;
+  error?: GraphError;
+}
+
+// ---------------------------------------------------------------------------
+// Hàm xử lý chính
+// ---------------------------------------------------------------------------
+
+/**
+ * Chạy một lượt đăng bài hoàn chỉnh. Ném lỗi nếu bước bắt buộc thất bại
+ * (Gemini, đăng ảnh, KV). Lỗi bình luận link được ghi lại nhưng KHÔNG chặn
+ * việc lưu lịch sử — bài đã lên tường thì không được đăng lại ngày hôm sau.
+ */
+export async function runAutoPost(env: Env): Promise<AutoPostResult> {
+  assertConfig(env);
+
+  const { topic, reset, postedCount } = await selectTopic(env);
+  console.log(`Chọn chủ đề "${topic.id}" (đã đăng ${postedCount}/${TOPICS.length}, reset=${reset}).`);
+
+  const caption = await generatePostText(env, topic);
+  console.log(`Gemini viết xong ${countWords(caption)} từ.`);
+
+  const postedAt = new Date().toISOString();
+  const photo = await postPhoto(env, topic.imageUrl, caption);
+  const postId = photo.post_id ?? photo.id;
+  if (!postId) {
+    throw new Error("Facebook không trả về post_id sau khi đăng ảnh.");
+  }
+
+  let commentId: string | null = null;
+  let commentError: string | undefined;
+  try {
+    commentId = await postLandingPageComment(env, postId);
+  } catch (err) {
+    commentError = toErrorMessage(err);
+    console.error(`Đã đăng bài ${postId} nhưng bình luận link thất bại: ${commentError}`);
+  }
+
+  const previewText = makePreview(caption);
+
+  // Đánh dấu đã đăng TRƯỚC khi ghi lịch sử: nếu KV lỗi giữa chừng, bài đã
+  // lên tường sẽ không bị chọn lại và đăng trùng vào ngày hôm sau.
+  await markTopicPosted(env, topic.id, reset);
+  await saveHistory(env, {
+    topicId: topic.id,
+    topicTitle: topic.title,
+    chapter: topic.chapter,
+    postId,
+    postedAt,
+    previewText,
+    ...(commentId ? { commentId } : {}),
+    ...(commentError ? { commentError } : {}),
+  });
+
+  return {
+    ok: true,
+    topic: {
+      id: topic.id,
+      title: topic.title,
+      chapter: topic.chapter,
+      imageUrl: topic.imageUrl,
+    },
+    postId,
+    commentId,
+    ...(commentError ? { commentError } : {}),
+    previewText,
+    wordCount: countWords(caption),
+    postedAt,
+    rotationReset: reset,
+  };
+}
+
+/** Trạng thái hiện tại: số chủ đề đã đăng, còn lại, các bài gần đây. */
+export async function getStatus(env: Env): Promise<Record<string, unknown>> {
+  const validIds = new Set(TOPICS.map((t) => t.id));
+  const postedIds = (await readStringArray(env.FB_POSTS_KV, POSTED_KEY)).filter((id) =>
+    validIds.has(id),
+  );
+  const history = await readHistory(env.FB_POSTS_KV);
+
+  return {
+    ok: true,
+    topicsTotal: TOPICS.length,
+    postedCount: postedIds.length,
+    remaining: TOPICS.length - postedIds.length,
+    rotationResetAt: postedIds.length >= TOPICS.length ? "lượt đăng kế tiếp sẽ quay vòng" : null,
+    schedule: "00:30 UTC hằng ngày (07:30 giờ Việt Nam)",
+    recentPosts: history.slice(0, 10),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Chọn chủ đề & quản lý KV
+// ---------------------------------------------------------------------------
+
+interface TopicSelection {
+  topic: Topic;
+  reset: boolean;
+  postedCount: number;
+}
+
+async function selectTopic(env: Env): Promise<TopicSelection> {
+  const validIds = new Set(TOPICS.map((t) => t.id));
+  const postedIds = (await readStringArray(env.FB_POSTS_KV, POSTED_KEY)).filter((id) =>
+    validIds.has(id),
+  );
+  const posted = new Set(postedIds);
+
+  let pool = TOPICS.filter((t) => !posted.has(t.id));
+  const reset = pool.length === 0;
+  if (reset) {
+    // Đã đăng đủ 30 chủ đề — quay vòng từ đầu theo thứ tự ngẫu nhiên mới.
+    pool = [...TOPICS];
+    console.log("Đã đăng đủ toàn bộ chủ đề — reset danh sách để quay vòng.");
+  }
+
+  return {
+    topic: pool[randomInt(pool.length)],
+    reset,
+    postedCount: postedIds.length,
+  };
+}
+
+async function markTopicPosted(env: Env, topicId: string, reset: boolean): Promise<void> {
+  const validIds = new Set(TOPICS.map((t) => t.id));
+  const current = reset
+    ? []
+    : (await readStringArray(env.FB_POSTS_KV, POSTED_KEY)).filter((id) => validIds.has(id));
+
+  const next = Array.from(new Set([...current, topicId]));
+  await env.FB_POSTS_KV.put(POSTED_KEY, JSON.stringify(next));
+}
+
+async function saveHistory(env: Env, item: PostHistoryItem): Promise<void> {
+  const history = await readHistory(env.FB_POSTS_KV);
+  // Mới nhất lên đầu, giới hạn HISTORY_LIMIT bản ghi để KV không phình mãi.
+  const next = [item, ...history].slice(0, HISTORY_LIMIT);
+  await env.FB_POSTS_KV.put(HISTORY_KEY, JSON.stringify(next));
+}
+
+async function readHistory(kv: KVNamespace): Promise<PostHistoryItem[]> {
+  const raw = await kv.get(HISTORY_KEY);
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as PostHistoryItem[]) : [];
+  } catch {
+    console.error(`Key ${HISTORY_KEY} không phải JSON hợp lệ — coi như rỗng.`);
+    return [];
+  }
+}
+
+async function readStringArray(kv: KVNamespace, key: string): Promise<string[]> {
+  const raw = await kv.get(key);
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is string => typeof item === "string");
+  } catch {
+    console.error(`Key ${key} không phải JSON hợp lệ — coi như rỗng.`);
+    return [];
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Gemini: sinh nội dung bài đăng
+// ---------------------------------------------------------------------------
+
+async function generatePostText(env: Env, topic: Topic): Promise<string> {
+  const model = env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const url = `${GEMINI_BASE}/${encodeURIComponent(model)}:generateContent`;
+
+  const res = await fetchWithTimeout(
+    url,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        // Gửi key qua header thay vì query string để key không lọt vào log URL.
+        "x-goog-api-key": env.GEMINI_API_KEY,
+      },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: buildPrompt(topic) }] }],
+        generationConfig: {
+          temperature: 0.9,
+          // Gemini 2.5 tính cả token "suy nghĩ" vào hạn mức này — để rộng tay
+          // cho bài 180–250 từ, tránh bị cắt cụt giữa chừng.
+          maxOutputTokens: 8192,
+        },
+      }),
+    },
+    GEMINI_TIMEOUT_MS,
+  );
+
+  const data = (await res.json().catch(() => ({}))) as GeminiResponse;
+  if (!res.ok) {
+    throw new Error(
+      `Gemini API lỗi HTTP ${res.status}: ${data.error?.message ?? "không rõ nguyên nhân"}`,
+    );
+  }
+  if (data.promptFeedback?.blockReason) {
+    throw new Error(`Gemini chặn nội dung: ${data.promptFeedback.blockReason}`);
+  }
+
+  const text = (data.candidates?.[0]?.content?.parts ?? [])
+    .map((part) => part.text ?? "")
+    .join("")
+    .trim();
+
+  if (!text) {
+    const reason = data.candidates?.[0]?.finishReason ?? "không có ứng viên";
+    throw new Error(`Gemini trả về nội dung rỗng (${reason}).`);
+  }
+
+  const caption = sanitizePostText(text);
+  const words = countWords(caption);
+  if (words < MIN_WORDS) {
+    throw new Error(`Bài Gemini quá ngắn (${words} từ, tối thiểu ${MIN_WORDS}) — không đăng.`);
+  }
+  return caption;
+}
+
+function buildPrompt(topic: Topic): string {
+  return `Bạn là chủ quán phở bò lâu năm ở Việt Nam, đang chia sẻ kinh nghiệm thực chiến cho người mới mở quán.
+
+Viết MỘT bài đăng Facebook bằng tiếng Việt về chủ đề sau:
+- Tiêu đề: ${topic.title}
+- Chương: ${topic.chapter} của bộ Cẩm nang Mở & Vận hành Quán Phở.
+- Dữ kiện cần dùng (chỉ dùng đúng các số này, KHÔNG bịa thêm số): ${topic.brief}
+
+Yêu cầu bắt buộc:
+1. Độ dài 180–250 từ. Giọng văn của người đã trực tiếp đứng bếp và làm sổ sách, thẳng thắn, cầm tay chỉ việc, không lý thuyết sáo rỗng.
+2. Mở đầu bằng MỘT câu hỏi hoặc MỘT con số gây chú ý liên quan trực tiếp chủ đề.
+3. Thân bài: 3–4 gạch đầu dòng, mỗi dòng bắt đầu bằng "- ", mỗi dòng là một bài học/định lượng/ngưỡng cụ thể áp dụng được ngay.
+4. Kết thúc bằng MỘT câu hỏi gợi mở để người đọc bình luận kinh nghiệm của họ.
+5. TUYỆT ĐỐI KHÔNG chèn link, URL, tên miền, số điện thoại hay lời mời nhắn tin vào bài.
+6. Không dùng markdown (không **, không #, không tiêu đề in đậm); chỉ dùng xuống dòng và gạch đầu dòng "- ".
+7. Chỉ trả về nội dung bài đăng, không giải thích, không đặt trong ngoặc kép.`;
+}
+
+/**
+ * Dọn văn bản Gemini trả về: bỏ link lọt vào bài chính (Facebook giảm reach),
+ * bỏ ký hiệu markdown còn sót, chuẩn hóa dòng trống.
+ */
+function sanitizePostText(raw: string): string {
+  let text = raw.trim();
+  // Bỏ cặp nháy bao quanh nếu model tự bọc cả bài.
+  text = text.replace(/^["'“”‘’]+/, "").replace(/["'“”‘’]+$/, "").trim();
+  // Chặn link: bài chính tuyệt đối không chứa URL.
+  text = text.replace(/https?:\/\/\S+/gi, "").replace(/[ \t]+([.,!?;:])/g, "$1");
+  // Bỏ markdown in đậm / nghiêng / tiêu đề.
+  text = text
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/__(.+?)__/g, "$1")
+    .replace(/^#{1,6}[ \t]*/gm, "");
+  // Chuẩn hóa khoảng trắng cuối dòng và dòng trống liên tiếp.
+  text = text
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return text;
+}
+
+function countWords(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
+// ---------------------------------------------------------------------------
+// Facebook Graph API: đăng ảnh + tự bình luận link Landing Page
+// ---------------------------------------------------------------------------
+
+async function postPhoto(
+  env: Env,
+  imageUrl: string,
+  caption: string,
+): Promise<GraphResponse> {
+  return graphPost(
+    `${encodeURIComponent(env.FB_PAGE_ID)}/photos`,
+    new URLSearchParams({
+      url: imageUrl,
+      caption,
+      access_token: env.FB_PAGE_ACCESS_TOKEN,
+    }),
+    FB_TIMEOUT_MS,
+  );
+}
+
+async function postLandingPageComment(env: Env, postId: string): Promise<string> {
+  const message =
+    "Anh/chị cần file Excel tính giá vốn tự động và trọn bộ Cẩm nang Mở & Vận hành " +
+    `Quán Phở 6 chương có thể tham khảo chi tiết tại đây: ${env.LANDING_PAGE_URL}`;
+
+  const data = await graphPost(
+    `${encodeURIComponent(postId)}/comments`,
+    new URLSearchParams({ message, access_token: env.FB_PAGE_ACCESS_TOKEN }),
+    FB_TIMEOUT_MS,
+  );
+
+  if (!data.id) {
+    throw new Error("Facebook không trả về id bình luận.");
+  }
+  return data.id;
+}
+
+async function graphPost(
+  path: string,
+  params: URLSearchParams,
+  timeoutMs: number,
+): Promise<GraphResponse> {
+  const res = await fetchWithTimeout(
+    `${GRAPH_BASE}/${path}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: params.toString(),
+    },
+    timeoutMs,
+  );
+
+  const data = (await res.json().catch(() => null)) as GraphResponse | null;
+  if (!res.ok || data?.error) {
+    const err = data?.error;
+    const codeText = err?.code ? ` (code ${err.code}${err.error_subcode ? `/${err.error_subcode}` : ""})` : "";
+    throw new Error(
+      `Facebook API lỗi HTTP ${res.status}${codeText}: ${err?.message ?? "không rõ nguyên nhân"}`,
+    );
+  }
+  if (!data) {
+    throw new Error("Facebook trả về dữ liệu rỗng.");
+  }
+  return data;
+}
+
+// ---------------------------------------------------------------------------
+// HTTP handler
+// ---------------------------------------------------------------------------
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+
+    try {
+      if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
+        return json(200, {
+          ok: true,
+          worker: "pho-fb-autopilot",
+          topicsTotal: TOPICS.length,
+          schedule: "00:30 UTC hằng ngày (07:30 giờ Việt Nam)",
+          endpoints: {
+            "POST /trigger": "Đăng ngay 1 bài (yêu cầu Bearer ADMIN_TRIGGER_SECRET)",
+            "GET /status": "Xem tiến độ 30 chủ đề + bài gần đây (yêu cầu Bearer)",
+          },
+        });
+      }
+
+      if (request.method === "POST" && url.pathname === "/trigger") {
+        if (!isAuthorized(request, env)) {
+          return json(401, { ok: false, error: "unauthorized" });
+        }
+        const result = await runAutoPost(env);
+        return json(200, result);
+      }
+
+      if (request.method === "GET" && url.pathname === "/status") {
+        if (!isAuthorized(request, env)) {
+          return json(401, { ok: false, error: "unauthorized" });
+        }
+        return json(200, await getStatus(env));
+      }
+
+      return json(404, { ok: false, error: "not_found" });
+    } catch (err) {
+      console.error("Xử lý request thất bại:", toErrorMessage(err));
+      return json(500, { ok: false, error: toErrorMessage(err) });
+    }
+  },
+
+  async scheduled(
+    _controller: ScheduledController,
+    env: Env,
+    ctx: ExecutionContext,
+  ): Promise<void> {
+    ctx.waitUntil(
+      runAutoPost(env)
+        .then((result) => {
+          console.log(
+            "Cron đăng bài thành công:",
+            JSON.stringify({
+              topicId: result.topic.id,
+              postId: result.postId,
+              commentId: result.commentId,
+              wordCount: result.wordCount,
+            }),
+          );
+        })
+        .catch((err: unknown) => {
+          console.error("Cron đăng bài thất bại:", toErrorMessage(err));
+          throw err;
+        }),
+    );
+  },
+} satisfies ExportedHandler<Env>;
+
+// ---------------------------------------------------------------------------
+// Tiện ích
+// ---------------------------------------------------------------------------
+
+function assertConfig(env: Env): void {
+  const missing: string[] = [];
+  if (!env.FB_POSTS_KV) missing.push("FB_POSTS_KV (KV binding)");
+  if (!env.LANDING_PAGE_URL) missing.push("LANDING_PAGE_URL");
+  if (!env.GEMINI_API_KEY) missing.push("GEMINI_API_KEY");
+  if (!env.FB_PAGE_ID) missing.push("FB_PAGE_ID");
+  if (!env.FB_PAGE_ACCESS_TOKEN) missing.push("FB_PAGE_ACCESS_TOKEN");
+  if (missing.length > 0) {
+    throw new Error(`Thiếu cấu hình: ${missing.join(", ")}`);
+  }
+}
+
+function isAuthorized(request: Request, env: Env): boolean {
+  if (!env.ADMIN_TRIGGER_SECRET) return false;
+  const expected = `Bearer ${env.ADMIN_TRIGGER_SECRET}`;
+  return timingSafeEqual(request.headers.get("Authorization") ?? "", expected);
+}
+
+/** So sánh chuỗi thời gian không đổi để không lộ độ dài/tiền tố của secret. */
+function timingSafeEqual(a: string, b: string): boolean {
+  const encoder = new TextEncoder();
+  const left = encoder.encode(a);
+  const right = encoder.encode(b);
+  if (left.byteLength !== right.byteLength) return false;
+
+  let diff = 0;
+  for (let i = 0; i < left.byteLength; i++) {
+    diff |= left[i] ^ right[i];
+  }
+  return diff === 0;
+}
+
+function randomInt(maxExclusive: number): number {
+  const buffer = new Uint32Array(1);
+  crypto.getRandomValues(buffer);
+  return buffer[0] % maxExclusive;
+}
+
+function makePreview(text: string): string {
+  const oneLine = text.replace(/\s+/g, " ").trim();
+  return oneLine.length > 160 ? `${oneLine.slice(0, 160)}…` : oneLine;
+}
+
+async function fetchWithTimeout(
+  input: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } catch (err) {
+    if (controller.signal.aborted) {
+      throw new Error(`Hết thời gian chờ sau ${Math.round(timeoutMs / 1000)} giây.`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function toErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
+function json(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body, null, 2), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+    },
+  });
+}

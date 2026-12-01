@@ -1,0 +1,19 @@
+{
+  "name": "pho-fb-autopilot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker tự động viết bài quán phở bằng Gemini, đăng Fanpage kèm ảnh và bình luận link Landing Page mỗi ngày",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "wrangler deploy --dry-run --outdir .wrangler/build",
+    "tail": "wrangler tail",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261127.1",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.0.0"
+  }
+}

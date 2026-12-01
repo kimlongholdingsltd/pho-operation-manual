@@ -8,6 +8,8 @@ docs/.vitepress/cache/
 # Cloudflare Worker local secrets & state
 auto-provisioning-worker/.dev.vars
 auto-provisioning-worker/.wrangler/
+fb-content-autopilot/.dev.vars
+fb-content-autopilot/.wrangler/
 
 # OS / editor noise
 .DS_Store

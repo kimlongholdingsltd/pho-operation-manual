@@ -25,7 +25,7 @@ export interface Env {
 
   /** Landing Page bán Cẩm nang — dùng cho link tự bình luận. */
   LANDING_PAGE_URL: string;
-  /** Model Gemini, mặc định `gemini-2.5-flash`. */
+  /** Model Gemini, mặc định `gemini-flash-latest`. */
   GEMINI_MODEL: string;
 
   /** Secret: API key Google AI Studio (Gemini). */
@@ -78,7 +78,7 @@ const GEMINI_TIMEOUT_MS = 60_000;
 const FB_TIMEOUT_MS = 30_000;
 
 const MIN_WORDS = 80;
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-flash-latest";
 
 // ---------------------------------------------------------------------------
 // Kiểu response từ Gemini / Graph API

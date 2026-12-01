@@ -38,4 +38,6 @@ id = "a2f6766ef33b437e92dbfb732322f05a"
 # Landing Page bán bộ Cẩm nang — dùng cho link tự bình luận dưới mỗi bài.
 LANDING_PAGE_URL = "https://cam-nang-quan-pho.pages.dev"
 # Model Gemini dùng để viết bài. Đổi model chỉ cần sửa biến này.
-GEMINI_MODEL = "gemini-2.5-flash"
+# Dùng alias "gemini-flash-latest" để Google tự trỏ tới bản Flash mới nhất —
+# tránh phải sửa code mỗi khi một phiên bản model bị ngừng cấp.
+GEMINI_MODEL = "gemini-flash-latest"

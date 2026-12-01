@@ -16,4 +16,4 @@ ADMIN_TRIGGER_SECRET=thay_bang_chuoi_bi_mat
 # LANDING_PAGE_URL và GEMINI_MODEL lấy từ [vars] trong wrangler.toml.
 # Có thể ghi đè tạm khi chạy local nếu cần:
 # LANDING_PAGE_URL=https://cam-nang-quan-pho.pages.dev
-# GEMINI_MODEL=gemini-flash-latest
+# GEMINI_MODEL=gemini-3.5-flash-lite

@@ -4,7 +4,7 @@ Cloudflare Worker chạy **mỗi ngày 1 lần lúc 00:30 UTC (07:30 giờ Việ
 
 1. Chọn ngẫu nhiên 1 chủ đề chưa đăng trong kho **30 chủ đề** phủ đủ 6 chương Cẩm nang.
    Đăng hết 30 bài thì tự reset danh sách để quay vòng.
-2. Gọi **Gemini** (`gemini-flash-latest`) viết bài Facebook 180–250 từ, giọng chủ quán phở
+2. Gọi **Gemini** (`gemini-3.5-flash-lite`) viết bài Facebook 180–250 từ, giọng chủ quán phở
    thực chiến, mở bằng câu hỏi/con số, 3–4 gạch đầu dòng, kết bằng câu hỏi tương tác.
    Bài chính **không chèn link** để tránh Facebook giảm reach.
 3. Đăng **ảnh + caption** lên Fanpage qua Graph API `POST /{page-id}/photos`.

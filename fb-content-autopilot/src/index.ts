@@ -80,6 +80,22 @@ const FB_TIMEOUT_MS = 30_000;
 const MIN_WORDS = 80;
 const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
+/** Dòng chữ ký định vị thương hiệu — luôn đứng ngay trước câu hỏi cuối bài. */
+export const BRAND_SIGNATURE = "— Phở Kim | Nấu phở bằng tâm, quản quán bằng số.";
+
+/**
+ * System prompt định vị nhân vật "Phở Kim": chủ quán thực chiến, đứng bếp và
+ * chuẩn hóa vận hành bằng số liệu (gram nguyên liệu, COGS, thất thoát cuối ca).
+ * Gửi qua `systemInstruction` để tách vai trò khỏi đề bài từng chủ đề.
+ */
+const BRAND_PERSONA = `Bạn là "Phở Kim" — người đã trực tiếp mở quán, đứng bếp và chuẩn hóa vận hành quán phở bằng số liệu thực tế: tính chi tiết từng gram nguyên liệu, tỷ lệ giá vốn COGS và kiểm soát thất thoát cuối ca.
+
+Cách nói và xưng hô:
+- Xưng "Phở Kim" hoặc "mình" ở giữa đoạn cho tự nhiên.
+- Gọi người đọc là "anh/chị chủ quán" hoặc "anh em làm nghề".
+- Thẳng thắn, cầm tay chỉ việc, nói bằng con số và trải nghiệm đứng bếp; không lý thuyết sáo rỗng, không dùng từ hoa mỹ.
+- Mọi con số phải lấy từ dữ kiện được cung cấp, tuyệt đối không bịa số.`;
+
 // ---------------------------------------------------------------------------
 // Kiểu response từ Gemini / Graph API
 // ---------------------------------------------------------------------------
@@ -285,6 +301,7 @@ async function generatePostText(env: Env, topic: Topic): Promise<string> {
         "x-goog-api-key": env.GEMINI_API_KEY,
       },
       body: JSON.stringify({
+        systemInstruction: { parts: [{ text: BRAND_PERSONA }] },
         contents: [{ role: "user", parts: [{ text: buildPrompt(topic) }] }],
         generationConfig: {
           temperature: 0.9,
@@ -317,7 +334,7 @@ async function generatePostText(env: Env, topic: Topic): Promise<string> {
     throw new Error(`Gemini trả về nội dung rỗng (${reason}).`);
   }
 
-  const caption = sanitizePostText(text);
+  const caption = ensureBrandSignature(sanitizePostText(text));
   const words = countWords(caption);
   if (words < MIN_WORDS) {
     throw new Error(`Bài Gemini quá ngắn (${words} từ, tối thiểu ${MIN_WORDS}) — không đăng.`);
@@ -326,21 +343,52 @@ async function generatePostText(env: Env, topic: Topic): Promise<string> {
 }
 
 function buildPrompt(topic: Topic): string {
-  return `Bạn là chủ quán phở bò lâu năm ở Việt Nam, đang chia sẻ kinh nghiệm thực chiến cho người mới mở quán.
+  return `Viết MỘT bài đăng Facebook bằng tiếng Việt về chủ đề sau, dưới góc nhìn "Phở Kim":
 
-Viết MỘT bài đăng Facebook bằng tiếng Việt về chủ đề sau:
 - Tiêu đề: ${topic.title}
 - Chương: ${topic.chapter} của bộ Cẩm nang Mở & Vận hành Quán Phở.
 - Dữ kiện cần dùng (chỉ dùng đúng các số này, KHÔNG bịa thêm số): ${topic.brief}
 
-Yêu cầu bắt buộc:
-1. Độ dài 180–250 từ. Giọng văn của người đã trực tiếp đứng bếp và làm sổ sách, thẳng thắn, cầm tay chỉ việc, không lý thuyết sáo rỗng.
-2. Mở đầu bằng MỘT câu hỏi hoặc MỘT con số gây chú ý liên quan trực tiếp chủ đề.
-3. Thân bài: 3–4 gạch đầu dòng, mỗi dòng bắt đầu bằng "- ", mỗi dòng là một bài học/định lượng/ngưỡng cụ thể áp dụng được ngay.
-4. Kết thúc bằng MỘT câu hỏi gợi mở để người đọc bình luận kinh nghiệm của họ.
-5. TUYỆT ĐỐI KHÔNG chèn link, URL, tên miền, số điện thoại hay lời mời nhắn tin vào bài.
-6. Không dùng markdown (không **, không #, không tiêu đề in đậm); chỉ dùng xuống dòng và gạch đầu dòng "- ".
-7. Chỉ trả về nội dung bài đăng, không giải thích, không đặt trong ngoặc kép.`;
+Bố cục bắt buộc:
+1. Mở bài (Hook): 1–2 câu ngắn, đánh thẳng vào nỗi đau vận hành, sai lầm mất tiền thực tế hoặc một con số tài chính gây chú ý.
+2. Thân bài: 3–4 gạch đầu dòng (dùng ký tự "•" hoặc "-"), mỗi dòng là một giải pháp thực chiến kèm con số định lượng cụ thể lấy từ dữ kiện trên.
+3. Chữ ký thương hiệu: đúng MỘT dòng "${BRAND_SIGNATURE}" đặt ngay TRƯỚC câu hỏi cuối bài.
+4. Kết bài: đúng MỘT câu hỏi gợi mở để "anh/chị chủ quán" hoặc "anh em làm nghề" bình luận.
+
+Ràng buộc bắt buộc:
+- Độ dài 190–260 từ.
+- TUYỆT ĐỐI KHÔNG chèn link, URL, tên miền, số điện thoại hay lời mời nhắn tin vào bài.
+- TUYỆT ĐỐI KHÔNG dùng ký tự markdown: không "*", không "#", không tiêu đề in đậm; chỉ dùng xuống dòng và gạch đầu dòng "•" hoặc "-".
+- Chỉ trả về nội dung bài đăng, không giải thích, không đặt trong ngoặc kép.`;
+}
+
+/**
+ * Bảo đảm bài đăng LUÔN có đúng dòng chữ ký thương hiệu, đặt ngay trước câu
+ * hỏi gợi mở cuối bài. Model có thể quên hoặc viết sai định dạng — chèn lại
+ * bằng code thay vì tin hoàn toàn vào prompt.
+ */
+function ensureBrandSignature(text: string): string {
+  const signatureLine = /^\s*[—–-]?\s*Phở Kim\s*\|.*$/im;
+  if (signatureLine.test(text)) {
+    return text.replace(signatureLine, BRAND_SIGNATURE);
+  }
+
+  const lines = text.split("\n");
+  let lastIndex = -1;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (lines[i].trim()) {
+      lastIndex = i;
+      break;
+    }
+  }
+
+  if (lastIndex >= 0 && lines[lastIndex].trim().endsWith("?")) {
+    lines.splice(lastIndex, 0, BRAND_SIGNATURE, "");
+    return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  const closingQuestion = "Anh/chị chủ quán đang vướng khâu nào nhất ở quán mình?";
+  return `${text}\n\n${BRAND_SIGNATURE}\n\n${closingQuestion}`;
 }
 
 /**
@@ -353,11 +401,14 @@ function sanitizePostText(raw: string): string {
   text = text.replace(/^["'“”‘’]+/, "").replace(/["'“”‘’]+$/, "").trim();
   // Chặn link: bài chính tuyệt đối không chứa URL.
   text = text.replace(/https?:\/\/\S+/gi, "").replace(/[ \t]+([.,!?;:])/g, "$1");
-  // Bỏ markdown in đậm / nghiêng / tiêu đề.
+  // Bỏ markdown in đậm / nghiêng / tiêu đề, đổi bullet "*" sang "•".
   text = text
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/__(.+?)__/g, "$1")
-    .replace(/^#{1,6}[ \t]*/gm, "");
+    .replace(/^#{1,6}[ \t]*/gm, "")
+    .replace(/^[ \t]*\*[ \t]+/gm, "• ")
+    // Không để sót ký tự markdown "*" hoặc "#" trong bài chính.
+    .replace(/[*#]/g, "");
   // Chuẩn hóa khoảng trắng cuối dòng và dòng trống liên tiếp.
   text = text
     .replace(/[ \t]+\n/g, "\n")
@@ -390,10 +441,17 @@ async function postPhoto(
   );
 }
 
-async function postLandingPageComment(env: Env, postId: string): Promise<string> {
-  const message =
+/** Câu bình luận gắn link Landing Page — tách hàm để test được chuỗi chính xác. */
+export function buildLandingPageComment(landingPageUrl: string): string {
+  return (
     "Anh/chị cần file Excel tính giá vốn tự động và trọn bộ Cẩm nang Mở & Vận hành " +
-    `Quán Phở 6 chương có thể tham khảo chi tiết tại đây: ${env.LANDING_PAGE_URL}`;
+    "Quán Phở 6 chương do Phở Kim đúc kết thực chiến có thể tham khảo chi tiết tại đây: " +
+    landingPageUrl
+  );
+}
+
+async function postLandingPageComment(env: Env, postId: string): Promise<string> {
+  const message = buildLandingPageComment(env.LANDING_PAGE_URL);
 
   const data = await graphPost(
     `${encodeURIComponent(postId)}/comments`,

@@ -4,11 +4,14 @@ Cloudflare Worker chạy **mỗi ngày 1 lần lúc 00:30 UTC (07:30 giờ Việ
 
 1. Chọn ngẫu nhiên 1 chủ đề chưa đăng trong kho **30 chủ đề** phủ đủ 6 chương Cẩm nang.
    Đăng hết 30 bài thì tự reset danh sách để quay vòng.
-2. Gọi **Gemini** (`gemini-3.5-flash-lite`) viết bài Facebook 180–250 từ, giọng chủ quán phở
-   thực chiến, mở bằng câu hỏi/con số, 3–4 gạch đầu dòng, kết bằng câu hỏi tương tác.
-   Bài chính **không chèn link** để tránh Facebook giảm reach.
+2. Gọi **Gemini** (`gemini-3.5-flash-lite`) viết bài Facebook 190–260 từ dưới góc nhìn
+   **"Phở Kim"** — chủ quán thực chiến, quản quán bằng số. Bố cục: hook đánh vào nỗi đau
+   vận hành → 3–4 gạch đầu dòng có số định lượng → chữ ký
+   `— Phở Kim | Nấu phở bằng tâm, quản quán bằng số.` → câu hỏi tương tác cuối bài.
+   Bài chính **không chèn link, không markdown** để tránh Facebook giảm reach.
 3. Đăng **ảnh + caption** lên Fanpage qua Graph API `POST /{page-id}/photos`.
-4. Tự **bình luận** dưới bài link Landing Page bán Cẩm nang + file Excel.
+4. Tự **bình luận** dưới bài link Landing Page bán Cẩm nang + file Excel
+   ("…do Phở Kim đúc kết thực chiến…").
 5. Lưu lịch sử vào Cloudflare KV.
 
 Có thêm HTTP endpoint để chạy tay và kiểm tra, không cần chờ Cron.

@@ -4,7 +4,9 @@
  * Mỗi ngày 1 lần (00:30 UTC = 07:30 giờ Việt Nam) hoặc khi gọi tay `POST /trigger`:
  *   1. Đọc `posted_topic_ids` trong FB_POSTS_KV, chọn ngẫu nhiên 1 chủ đề chưa đăng.
  *      Đăng đủ 30 chủ đề thì reset danh sách để quay vòng.
- *   2. Gọi Gemini API viết bài Facebook 180–250 từ theo giọng chủ quán phở thực chiến.
+ *   2. Gọi Gemini API viết bài Facebook 200–280 từ dưới góc nhìn "Phở Kim":
+ *      headline IN HOA + icon, mở bài, 3–4 bullet icon, chữ ký thương hiệu,
+ *      câu hỏi tương tác và dòng hashtag cuối bài.
  *      KHÔNG chèn link website vào bài chính để Facebook không giảm reach.
  *   3. Đăng ảnh + caption lên Fanpage qua Graph API `/photos`.
  *   4. Tự bình luận dưới bài link Landing Page bán Cẩm nang + file Excel.
@@ -81,7 +83,11 @@ const MIN_WORDS = 80;
 const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 /** Dòng chữ ký định vị thương hiệu — luôn đứng ngay trước câu hỏi cuối bài. */
-export const BRAND_SIGNATURE = "— Phở Kim | Nấu phở bằng tâm, quản quán bằng số.";
+export const BRAND_SIGNATURE = "✍️ Phở Kim | Nấu phở bằng tâm, quản quán bằng số.";
+
+/** Dòng hashtag chuẩn ngành F&B dùng khi model quên hoặc viết thiếu. */
+export const DEFAULT_HASHTAGS =
+  "#PhoKim #MoQuanPho #VanHanhQuanPho #GiaVonFB #KinhNghiemKinhDoanhPho";
 
 /**
  * System prompt định vị nhân vật "Phở Kim": chủ quán thực chiến, đứng bếp và
@@ -94,7 +100,13 @@ Cách nói và xưng hô:
 - Xưng "Phở Kim" hoặc "mình" ở giữa đoạn cho tự nhiên.
 - Gọi người đọc là "anh/chị chủ quán" hoặc "anh em làm nghề".
 - Thẳng thắn, cầm tay chỉ việc, nói bằng con số và trải nghiệm đứng bếp; không lý thuyết sáo rỗng, không dùng từ hoa mỹ.
-- Mọi con số phải lấy từ dữ kiện được cung cấp, tuyệt đối không bịa số.`;
+- Mọi con số phải lấy từ dữ kiện được cung cấp, tuyệt đối không bịa số.
+
+Chuẩn trình bày bài Facebook:
+- Dòng đầu là tiêu đề IN HOA ngắn, mở bằng icon nổi bật (🔥, ⚠️, 💡, 📊).
+- Thân bài dùng 3–4 gạch đầu dòng, mỗi dòng mở bằng icon phù hợp ngữ cảnh (✅, 📌, 💰, 🍲, ⏱️).
+- Kết bằng chữ ký "${BRAND_SIGNATURE}" rồi câu hỏi có icon 💬 hoặc 👇.
+- Dòng cuối cùng là 4–5 hashtag chuẩn ngành, bắt buộc có #PhoKim.`;
 
 // ---------------------------------------------------------------------------
 // Kiểu response từ Gemini / Graph API
@@ -306,7 +318,7 @@ async function generatePostText(env: Env, topic: Topic): Promise<string> {
         generationConfig: {
           temperature: 0.9,
           // Gemini 2.5 tính cả token "suy nghĩ" vào hạn mức này — để rộng tay
-          // cho bài 180–250 từ, tránh bị cắt cụt giữa chừng.
+          // cho bài 200–280 từ, tránh bị cắt cụt giữa chừng.
           maxOutputTokens: 8192,
         },
       }),
@@ -334,7 +346,7 @@ async function generatePostText(env: Env, topic: Topic): Promise<string> {
     throw new Error(`Gemini trả về nội dung rỗng (${reason}).`);
   }
 
-  const caption = ensureBrandSignature(sanitizePostText(text));
+  const caption = postProcess(text);
   const words = countWords(caption);
   if (words < MIN_WORDS) {
     throw new Error(`Bài Gemini quá ngắn (${words} từ, tối thiểu ${MIN_WORDS}) — không đăng.`);
@@ -350,16 +362,43 @@ function buildPrompt(topic: Topic): string {
 - Dữ kiện cần dùng (chỉ dùng đúng các số này, KHÔNG bịa thêm số): ${topic.brief}
 
 Bố cục bắt buộc:
-1. Mở bài (Hook): 1–2 câu ngắn, đánh thẳng vào nỗi đau vận hành, sai lầm mất tiền thực tế hoặc một con số tài chính gây chú ý.
-2. Thân bài: 3–4 gạch đầu dòng (dùng ký tự "•" hoặc "-"), mỗi dòng là một giải pháp thực chiến kèm con số định lượng cụ thể lấy từ dữ kiện trên.
-3. Chữ ký thương hiệu: đúng MỘT dòng "${BRAND_SIGNATURE}" đặt ngay TRƯỚC câu hỏi cuối bài.
-4. Kết bài: đúng MỘT câu hỏi gợi mở để "anh/chị chủ quán" hoặc "anh em làm nghề" bình luận.
+1. Dòng 1 — TIÊU ĐỀ IN HOA (Hook Headline): đúng MỘT câu 8–14 từ, VIẾT IN HOA TOÀN BỘ, mở đầu bằng MỘT icon nổi bật (🔥, ⚠️, 💡 hoặc 📊) đánh thẳng vào con số hoặc nỗi đau mất tiền. Sau dòng tiêu đề là MỘT dòng trống.
+2. Đoạn mở bài (2–3 câu): dẫn dắt thực tế từ kinh nghiệm đứng bếp và quản trị số liệu của Phở Kim.
+3. Thân bài: 3–4 gạch đầu dòng, mỗi dòng mở đầu bằng MỘT icon phù hợp ngữ cảnh (✅, 📌, 💰, 🍲, ⏱️...) thay cho dấu chấm tròn, nêu rõ định lượng và cách làm thực chiến.
+4. Chữ ký thương hiệu: đúng MỘT dòng "${BRAND_SIGNATURE}" đặt ngay TRƯỚC câu hỏi tương tác.
+5. Câu hỏi tương tác: đúng MỘT câu, mở đầu bằng icon 💬 hoặc 👇, gợi "anh/chị chủ quán" hoặc "anh em làm nghề" bình luận.
+6. Sau câu hỏi cách MỘT dòng trống, dòng CUỐI CÙNG là 4–5 hashtag, bắt buộc có #PhoKim và các tag ngành như ${DEFAULT_HASHTAGS} (được đổi 1–2 tag cho khớp chủ đề).
 
 Ràng buộc bắt buộc:
-- Độ dài 190–260 từ.
+- Độ dài 200–280 từ.
 - TUYỆT ĐỐI KHÔNG chèn link, URL, tên miền, số điện thoại hay lời mời nhắn tin vào bài.
-- TUYỆT ĐỐI KHÔNG dùng ký tự markdown: không "*", không "#", không tiêu đề in đậm; chỉ dùng xuống dòng và gạch đầu dòng "•" hoặc "-".
+- Không dùng markdown "*" hay tiêu đề "#": ký tự "#" CHỈ được xuất hiện trong dòng hashtag cuối cùng. Được dùng emoji thoải mái.
 - Chỉ trả về nội dung bài đăng, không giải thích, không đặt trong ngoặc kép.`;
+}
+
+/**
+ * Hậu xử lý toàn bộ bài đăng: dọn markdown/link, tách dòng hashtag, bảo đảm
+ * chữ ký thương hiệu nằm ngay trước câu hỏi và dòng hashtag luôn ở cuối bài.
+ */
+export function postProcess(raw: string): string {
+  const cleaned = sanitizePostText(raw);
+
+  // Gom mọi hashtag (kể cả lỡ nằm trong câu) để dồn về đúng dòng cuối.
+  const rawHashtags = cleaned.match(/#[^\s#]+/g) ?? [];
+
+  // Bỏ hashtag khỏi nội dung chính: dòng chỉ có hashtag bị xoá cả dòng,
+  // hashtag nằm trong câu bị bóc token và dọn lại khoảng trắng.
+  const body = cleaned
+    .replace(/^[ \t]*#\S+(?:[ \t]+#\S+)*[ \t]*$/gm, "")
+    .replace(/#[^\s#]+/g, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  const withSignature = ensureBrandSignature(body);
+  const hashtags = normalizeHashtags(rawHashtags.length > 0 ? rawHashtags.join(" ") : null);
+  return `${withSignature}\n\n${hashtags}`;
 }
 
 /**
@@ -368,12 +407,20 @@ Ràng buộc bắt buộc:
  * bằng code thay vì tin hoàn toàn vào prompt.
  */
 function ensureBrandSignature(text: string): string {
-  const signatureLine = /^\s*[—–-]?\s*Phở Kim\s*\|.*$/im;
-  if (signatureLine.test(text)) {
-    return text.replace(signatureLine, BRAND_SIGNATURE);
+  const lines = text.split("\n");
+  const signatureLine = /^\s*(?:✍️?\s*)?(?:[—–-]\s*)?Phở Kim\s*\|.*$/im;
+
+  // Chuẩn hóa dòng chữ ký nếu model đã viết (dù sai icon/dấu gạch).
+  let hasSignature = false;
+  for (let i = 0; i < lines.length; i++) {
+    if (signatureLine.test(lines[i])) {
+      lines[i] = BRAND_SIGNATURE;
+      hasSignature = true;
+      break;
+    }
   }
 
-  const lines = text.split("\n");
+  // Tìm dòng có nội dung cuối cùng.
   let lastIndex = -1;
   for (let i = lines.length - 1; i >= 0; i--) {
     if (lines[i].trim()) {
@@ -382,18 +429,57 @@ function ensureBrandSignature(text: string): string {
     }
   }
 
-  if (lastIndex >= 0 && lines[lastIndex].trim().endsWith("?")) {
+  // Câu hỏi tương tác cuối bài phải mở đầu bằng 💬 hoặc 👇.
+  if (lastIndex >= 0) {
+    const lastLine = lines[lastIndex].trim();
+    if (lastLine.endsWith("?") && !/^(?:💬|👇)/u.test(lastLine)) {
+      lines[lastIndex] = `👇 ${lastLine}`;
+    }
+  }
+
+  const endsWithQuestion = lastIndex >= 0 && lines[lastIndex].trim().endsWith("?");
+  const closingQuestion = "👇 Anh/chị chủ quán đang vướng khâu nào nhất ở quán mình?";
+  const body = lines.join("\n").trim();
+
+  if (hasSignature) {
+    const withQuestion = endsWithQuestion ? body : `${body}\n\n${closingQuestion}`;
+    return withQuestion.replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  if (endsWithQuestion) {
     lines.splice(lastIndex, 0, BRAND_SIGNATURE, "");
     return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   }
 
-  const closingQuestion = "Anh/chị chủ quán đang vướng khâu nào nhất ở quán mình?";
-  return `${text}\n\n${BRAND_SIGNATURE}\n\n${closingQuestion}`;
+  return body
+    ? `${body}\n\n${BRAND_SIGNATURE}\n\n${closingQuestion}`
+    : `${BRAND_SIGNATURE}\n\n${closingQuestion}`;
+}
+
+/**
+ * Chuẩn hóa dòng hashtag: luôn có #PhoKim, bù tag ngành nếu thiếu, tối đa 5 tag.
+ * Giữ 1–2 tag riêng theo chủ đề mà model đã viết.
+ */
+function normalizeHashtags(raw: string | null): string {
+  const defaults = DEFAULT_HASHTAGS.split(" ");
+  const tags = raw ? (raw.match(/#[^\s#]+/g) ?? []) : [];
+
+  const unique: string[] = [];
+  for (const tag of tags) {
+    if (!unique.some((t) => t.toLowerCase() === tag.toLowerCase())) unique.push(tag);
+  }
+  if (!unique.some((t) => t.toLowerCase() === "#phokim")) unique.unshift("#PhoKim");
+  for (const tag of defaults) {
+    if (unique.length >= 5) break;
+    if (!unique.some((t) => t.toLowerCase() === tag.toLowerCase())) unique.push(tag);
+  }
+  return unique.slice(0, 5).join(" ");
 }
 
 /**
  * Dọn văn bản Gemini trả về: bỏ link lọt vào bài chính (Facebook giảm reach),
  * bỏ ký hiệu markdown còn sót, chuẩn hóa dòng trống.
+ * Giữ nguyên emoji và dấu "#" của dòng hashtag cuối bài.
  */
 function sanitizePostText(raw: string): string {
   let text = raw.trim();
@@ -401,14 +487,14 @@ function sanitizePostText(raw: string): string {
   text = text.replace(/^["'“”‘’]+/, "").replace(/["'“”‘’]+$/, "").trim();
   // Chặn link: bài chính tuyệt đối không chứa URL.
   text = text.replace(/https?:\/\/\S+/gi, "").replace(/[ \t]+([.,!?;:])/g, "$1");
-  // Bỏ markdown in đậm / nghiêng / tiêu đề, đổi bullet "*" sang "•".
+  // Bỏ markdown in đậm / nghiêng; chỉ bỏ "#" của tiêu đề markdown ("# "),
+  // KHÔNG đụng tới hashtag (#PhoKim) và giữ nguyên emoji.
   text = text
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/__(.+?)__/g, "$1")
-    .replace(/^#{1,6}[ \t]*/gm, "")
+    .replace(/^#{1,6}[ \t]+/gm, "")
     .replace(/^[ \t]*\*[ \t]+/gm, "• ")
-    // Không để sót ký tự markdown "*" hoặc "#" trong bài chính.
-    .replace(/[*#]/g, "");
+    .replace(/\*/g, "");
   // Chuẩn hóa khoảng trắng cuối dòng và dòng trống liên tiếp.
   text = text
     .replace(/[ \t]+\n/g, "\n")

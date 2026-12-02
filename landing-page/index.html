@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cẩm Nang Mở &amp; Vận Hành Quán Phở Chuẩn Hóa Từ A–Z — 499.000đ</title>
-  <meta name="description" content="Sở hữu trọn bộ Cẩm Nang Vận Hành Quán Phở Chuẩn Hóa Từ A–Z (28 tài liệu chuyên sâu + 1 trang tổng quan) kèm Bộ Công Cụ Tài Chính Excel tự tính giá vốn &amp; dòng tiền 13 tuần. Đúc kết từ quy trình nấu mẻ 100L thực tế." />
+  <title>Phở Kim — Cẩm Nang Mở &amp; Vận Hành Quán Phở Chuẩn Hóa A–Z | 499.000đ</title>
+  <meta name="description" content="Sở hữu trọn bộ Cẩm Nang Vận Hành Quán Phở 6 chương (28 tài liệu chuyên sâu + 1 trang tổng quan) kèm Bộ file Excel Full tự động tính giá vốn (COGS), điểm hòa vốn &amp; đối chiếu tồn hủy cuối ca. Kinh nghiệm thực chiến từ vận hành quán Phở Kim." />
 
   <!-- Open Graph / chia sẻ link Bio TikTok · Reels · Zalo -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="vi_VN" />
-  <meta property="og:title" content="Đừng để 300 triệu 'bốc hơi' vì mở quán phở theo cảm tính" />
-  <meta property="og:description" content="Cẩm nang vận hành quán phở chuẩn hóa từ A–Z: 28 tài liệu chuyên sâu + 1 trang tổng quan + Bộ Công Cụ Tài Chính Excel tự tính giá vốn &amp; dòng tiền 13 tuần. Giá ra mắt 499.000đ." />
+  <meta property="og:title" content="Phở Kim — Đừng để 300 triệu 'bốc hơi' vì mở quán phở theo cảm tính" />
+  <meta property="og:description" content="Cẩm nang vận hành quán phở 6 chương: 28 tài liệu chuyên sâu + 1 trang tổng quan + Bộ file Excel Full tự tính giá vốn (COGS), điểm hòa vốn &amp; đối chiếu tồn hủy cuối ca. Kinh nghiệm thực chiến từ quán Phở Kim. Giá ra mắt 499.000đ." />
   <meta name="theme-color" content="#B45309" />
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%9C%3C/text%3E%3C/svg%3E" />
@@ -98,6 +98,13 @@
     .btn-ghost:hover { border-color: var(--brand); color: var(--brand); }
     .btn-emerald { background: var(--emerald); color: #fff; }
     .btn-emerald:hover { background: #065F46; color: #fff; }
+    /* Nút quà tặng 0đ — tách hẳn khỏi nút mua để không tranh CTA chính. */
+    .btn-gift { background: var(--emerald-soft); color: #065F46; border-color: var(--emerald-border); }
+    .btn-gift:hover { background: #D1FAE5; color: #064E3B; border-color: #6EE7B7; }
+    .btn-zalo { background: #0068FF; color: #fff; }
+    .btn-zalo:hover { background: #0052CC; color: #fff; }
+    .btn-consult-call { background: transparent; color: #fff; border-color: #5A5147; }
+    .btn-consult-call:hover { background: #2A251F; color: #fff; border-color: #8A7F71; }
     .btn-lg { padding: 1rem 1.9rem; font-size: 1.05rem; }
     .btn-sm { padding: 0.55rem 1rem; font-size: 0.9rem; }
     .btn-block { width: 100%; }
@@ -123,6 +130,7 @@
     .hero .lead { font-size: 1.06rem; color: var(--ink-2); margin: 0 auto 28px; max-width: 640px; }
     .hero .lead strong { color: var(--ink); }
     .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 34px; }
+    .hero-gift-note { margin: -18px 0 30px; font-size: 0.88rem; color: var(--ink-2); }
 
     .trust-bar {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
@@ -288,7 +296,7 @@
     }
     .bank-info .row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 0.96rem; }
     .bank-info .row .lbl { color: var(--ink-3); }
-    .bank-info .row .val { font-weight: 700; font-family: var(--font-mono); color: var(--ink); word-break: break-all; text-align: right; }
+    .bank-info .row .val { font-weight: 700; font-family: var(--font-mono); color: var(--ink); overflow-wrap: anywhere; text-align: right; }
     .step-actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .step-actions .btn { padding: 0.6rem 1.1rem; font-size: 0.9rem; }
     .webdocs-link { font-family: var(--font-mono); font-size: 0.9rem; color: var(--brand); word-break: break-all; }
@@ -334,6 +342,8 @@
     .order-form input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(180,83,9,0.14); }
     .order-form input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(185,28,28,0.10); }
     .field-hint { font-size: 0.84rem; color: var(--ink-3); margin: 6px 0 0; }
+    .center-hint { text-align: center; margin-top: 10px; }
+    .price-card .field-hint { text-align: center; margin-top: 10px; }
     .form-error {
       background: #FEF2F2; border: 1px solid #FECACA; color: #7F1D1D;
       border-radius: 10px; padding: 11px 14px; font-size: 0.9rem; line-height: 1.6;
@@ -387,6 +397,94 @@
     .footer-legal { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; }
     .footer-legal a { color: #FEF3C7; font-size: 0.85rem; text-decoration: underline; text-underline-offset: 3px; }
     .footer-legal a:hover { color: #fff; }
+    .footer-company .company-info a { color: #FEF3C7; text-decoration: underline; text-underline-offset: 3px; }
+    .footer-company .company-info a:hover { color: #fff; }
+
+    /* ---------- Nút liên hệ nhanh cố định (Floating Action Buttons) ---------- */
+    .fab-stack {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .fab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 16px 0 13px;
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.2;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(30,27,24,0.22);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+    .fab:hover, .fab:focus-visible {
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(30,27,24,0.28);
+    }
+    .fab svg { width: 22px; height: 22px; flex: none; }
+    .fab-zalo { background: #0068FF; }
+    .fab-call { background: var(--emerald); }
+    .fab-mess { background: #0084FF; }
+
+    /* Chừa chỗ cuối trang để FAB không che nội dung footer. */
+    .site-footer { padding-bottom: 200px; }
+
+    /* ---------- Liên hệ nhanh trong bước xác nhận đăng ký ---------- */
+    .support-contacts {
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-warm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .support-contacts .support-title {
+      width: 100%;
+      margin: 0 0 2px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .support-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.5rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.2;
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+    .support-chip:hover { text-decoration: none; }
+    .support-zalo { background: #0068FF; color: #fff; }
+    .support-zalo:hover { background: #0052CC; color: #fff; }
+    .support-mess { background: #0084FF; color: #fff; }
+    .support-mess:hover { background: #006FDB; color: #fff; }
+    .support-call { background: #fff; color: var(--emerald); border-color: var(--emerald-border); }
+    .support-call:hover { background: var(--emerald-soft); color: var(--emerald); }
+
+    @media (max-width: 560px) {
+      /* Màn hình hẹp: thu về icon tròn để cụm nút không che nội dung. */
+      .fab { width: 46px; min-height: 46px; padding: 0; justify-content: center; }
+      .fab .fab-label { display: none; }
+      .fab svg { width: 22px; height: 22px; }
+    }
 
     /* ---------- Modal xem trước cấu trúc ---------- */
     .modal-backdrop {
@@ -417,6 +515,91 @@
     .modal .legal-body p { margin: 0 0 12px; }
     .modal .legal-body p:last-child { margin-bottom: 0; }
     .modal .legal-body strong { color: var(--ink); }
+    .modal .legal-body h4 { margin: 18px 0 6px; font-size: 0.98rem; font-weight: 800; color: var(--ink); }
+    .modal .legal-body h4:first-child { margin-top: 0; }
+    .modal .legal-body ul { margin: 0 0 12px; padding-left: 20px; }
+    .modal .legal-body li { margin-bottom: 6px; }
+    .modal.modal-wide { max-width: 720px; }
+
+    /* ---------- Modal đặt mua: thông tin nhận tiền luôn hiển thị ---------- */
+    .static-bank { margin-bottom: 16px; }
+    .static-bank .bank-info { margin: 0; padding: 0; border: 0; background: transparent; }
+    .static-bank .bank-info .row:last-child { padding-bottom: 0; }
+    .checkout-modal-head { margin-bottom: 16px; }
+    .checkout-modal-head .kicker { margin-bottom: 4px; }
+    .checkout-flow {
+      display: grid; gap: 12px; max-width: 720px; margin: 0 auto 18px;
+      grid-template-columns: 1fr; padding: 0; list-style: none;
+    }
+    .checkout-flow li {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; box-shadow: var(--shadow-sm);
+    }
+    .checkout-flow .cf-num {
+      flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+      background: var(--brand-soft); color: var(--brand); font-weight: 800; font-size: 0.9rem;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .checkout-flow .cf-text { font-size: 0.92rem; color: var(--ink-2); line-height: 1.55; }
+    .checkout-flow .cf-text strong { display: block; color: var(--ink); font-size: 0.95rem; }
+    .pricing-note { max-width: 640px; margin: 0 auto; text-align: center; font-size: 0.9rem; color: var(--ink-2); }
+
+    /* ---------- Quà tặng 0đ: danh sách + tin nhắn mẫu ---------- */
+    .lead-gift-list { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 9px; }
+    .lead-gift-list li { position: relative; padding-left: 26px; color: var(--ink-2); font-size: 0.94rem; }
+    .lead-gift-list li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--emerald); font-weight: 800; }
+    .lead-gift-list strong { color: var(--ink); }
+    .lead-message {
+      background: var(--brand-soft); border: 1px dashed var(--brand);
+      border-radius: var(--radius); padding: 14px 16px; margin: 0 0 16px;
+    }
+    .lead-message .lbl {
+      display: block; margin-bottom: 6px; font-size: 0.78rem; font-weight: 800;
+      letter-spacing: 0.05em; text-transform: uppercase; color: var(--brand-hover);
+    }
+    .lead-message code {
+      display: block; font-family: var(--font-mono); font-size: 0.94rem; font-weight: 700;
+      color: var(--ink); line-height: 1.6; margin-bottom: 10px;
+    }
+    .lead-steps { counter-reset: lead; list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 10px; }
+    .lead-steps li { position: relative; padding-left: 34px; color: var(--ink-2); font-size: 0.93rem; line-height: 1.6; }
+    .lead-steps li::before {
+      counter-increment: lead; content: counter(lead);
+      position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%;
+      background: var(--ink); color: #fff; font-size: 0.78rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .lead-steps strong { color: var(--ink); }
+
+    /* ---------- Tầng 3 · Tư vấn 1-1 & Setup ---------- */
+    .consult { border-top: 1px solid var(--border); background:
+      linear-gradient(180deg, #FFFFFF 0%, #FAF8F5 100%); }
+    .consult-card {
+      display: grid; grid-template-columns: 1fr; gap: 0; max-width: 1000px; margin: 0 auto;
+      background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+      overflow: hidden; box-shadow: var(--shadow-xl);
+    }
+    .consult-main { padding: 30px 24px; }
+    .consult-main h3 { margin: 0 0 10px; font-size: 1.35rem; font-weight: 800; line-height: 1.3; }
+    .consult-main > p { margin: 0 0 16px; color: var(--ink-2); font-size: 0.97rem; }
+    .consult-audience { display: grid; gap: 12px; margin: 18px 0; }
+    .audience-card { background: var(--bg-warm); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+    .audience-card .who {
+      display: inline-block; margin-bottom: 6px; font-size: 0.72rem; font-weight: 800;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand);
+    }
+    .audience-card h4 { margin: 0 0 6px; font-size: 1rem; font-weight: 800; }
+    .audience-card p { margin: 0; color: var(--ink-2); font-size: 0.92rem; line-height: 1.65; }
+    .consult-aside {
+      background: var(--ink); color: #D8CFC3; padding: 30px 24px;
+      display: flex; flex-direction: column; gap: 14px; justify-content: center;
+    }
+    .consult-aside .kicker { color: #FCD34D; margin-bottom: 0; }
+    .consult-aside h3 { margin: 0; color: #fff; font-size: 1.25rem; line-height: 1.35; font-weight: 800; }
+    .consult-aside p { margin: 0; color: #B5A99C; font-size: 0.94rem; line-height: 1.7; }
+    .consult-aside .btn { width: 100%; text-align: center; }
+    .consult-note { font-size: 0.8rem !important; color: #9A8F83 !important; line-height: 1.6; }
 
     .toast {
       position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(80px);
@@ -435,12 +618,17 @@
       .pain-grid { grid-template-columns: repeat(3, 1fr); }
       .section-head h2 { font-size: 2rem; }
       .chapter-copy h2 { font-size: 1.75rem; }
+      .checkout-flow { grid-template-columns: repeat(3, 1fr); }
+      .consult-audience { grid-template-columns: 1fr 1fr; }
     }
     @media (min-width: 900px) {
       .hero h1 { font-size: 3rem; }
       .deliver-grid { grid-template-columns: 1fr 1fr; }
       .chapter-panel { grid-template-columns: 1.05fr 1fr; gap: 36px; padding: 32px; }
       .convenience-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+      .consult-card { grid-template-columns: 1.55fr 1fr; }
+      .consult-main { padding: 36px 34px; }
+      .consult-aside { padding: 36px 30px; }
       .footer-inner { flex-direction: row; justify-content: space-between; align-items: flex-start; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -454,10 +642,10 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#dau-trang">
-        <span class="emoji">🍜</span> Cẩm nang Quán Phở
-        <small>Chuẩn hóa từ A–Z</small>
+        <span class="emoji">🍜</span> Phở Kim
+        <small>Cẩm nang vận hành Quán Phở</small>
       </a>
-      <a class="btn btn-brand btn-sm" href="#thanh-toan">Nhận Cẩm Nang</a>
+      <button class="btn btn-brand btn-sm" type="button" data-modal-open="checkout-modal">Nhận Cẩm Nang</button>
     </div>
   </header>
 
@@ -466,25 +654,28 @@
     <section class="hero">
       <div class="container">
         <div class="hero-inner">
-          <span class="badge badge-emerald"><span class="dot"></span> Ấn bản chuẩn hóa thực chiến · Mẻ nấu 100L</span>
+          <span class="badge badge-emerald"><span class="dot"></span> Ấn bản chuẩn hóa thực chiến · Vận hành tại quán Phở Kim</span>
 
           <h1>Đừng để 300 triệu tiền vốn “bốc hơi” vì mở quán phở theo cảm tính</h1>
 
           <p class="lead">
-            Sở hữu trọn bộ <strong>Cẩm Nang Vận Hành Quán Phở Chuẩn Hóa Từ A–Z</strong>
-            (28 tài liệu chuyên sâu + 1 trang tổng quan) kèm <strong>Bộ Công Cụ Tài Chính Excel</strong>
-            — tự tính giá vốn &amp; dòng tiền 13 tuần, đúc kết từ quy trình nấu mẻ 100L thực tế.
+            Sở hữu trọn bộ <strong>Cẩm Nang Vận Hành Quán Phở 6 chương</strong>
+            (28 tài liệu chuyên sâu + 1 trang tổng quan) kèm <strong>Bộ file Excel Full tự động</strong>
+            tính giá vốn (COGS), điểm hòa vốn &amp; đối chiếu tồn hủy cuối ca —
+            đúc kết từ kinh nghiệm vận hành thực tế tại quán <strong>Phở Kim</strong>.
           </p>
 
           <div class="hero-cta">
-            <a class="btn btn-brand btn-lg" href="#thanh-toan">Nhận Bộ Cẩm Nang Ngay (499.000đ)</a>
+            <button class="btn btn-brand btn-lg" type="button" data-modal-open="checkout-modal">Nhận Bộ Cẩm Nang Ngay (499.000đ)</button>
+            <button class="btn btn-gift btn-lg" type="button" data-modal-open="lead-magnet-modal">🎁 Nhận miễn phí File Excel Tính Hòa Vốn (Bản rút gọn)</button>
             <a class="btn btn-ghost btn-lg" href="#chi-tiet">Xem chi tiết bên trong có gì</a>
           </div>
+          <p class="hero-gift-note">🎁 File Excel rút gọn gửi miễn phí qua Zalo — không cần để lại email, không spam.</p>
 
           <div class="trust-bar">
             <div class="trust-item"><span class="check">✓</span> 28 tài liệu chuyên sâu + 1 trang tổng quan</div>
             <div class="trust-item"><span class="check">✓</span> Định lượng chuẩn mẻ 100L</div>
-            <div class="trust-item"><span class="check">✓</span> File Excel tự động 100%</div>
+            <div class="trust-item"><span class="check">✓</span> Excel Full tự động 100%</div>
             <div class="trust-item"><span class="check">✓</span> Cập nhật trọn đời</div>
           </div>
         </div>
@@ -553,9 +744,9 @@
     <section id="chi-tiet">
       <div class="container">
         <div class="section-head">
-          <span class="kicker">Trọn bộ bên trong</span>
+          <span class="kicker">Tầng 2 · Sản phẩm cốt lõi</span>
           <h2>Đúng thứ bạn cần, không nhồi nhét</h2>
-          <p>Hai phần bổ trợ nhau: đọc quy trình chuẩn + nhập số liệu tự tính tài chính.</p>
+          <p>Hai phần bổ trợ nhau: đọc quy trình chuẩn + nhập số liệu tự tính tài chính. Toàn bộ nội dung được đúc kết từ <strong>kinh nghiệm vận hành thực tế tại quán Phở Kim</strong>, không phải lý thuyết sao chép.</p>
         </div>
 
         <div class="deliver-grid">
@@ -582,14 +773,15 @@
           <article class="deliver-card deliver-b">
             <div class="deliver-head">
               <span class="tag">Phần B</span>
-              <h3>Bộ Công Cụ Tài Chính Excel</h3>
+              <h3>Bộ file Excel Full tự động</h3>
               <p>Công thức sống, mở bằng Excel / Google Sheets</p>
             </div>
             <div class="deliver-body">
               <ul>
-                <li><strong>Tự động tính giá vốn từng tô</strong> theo giá thịt/xương địa phương.</li>
+                <li><strong>Tự động tính giá vốn (COGS) từng tô</strong> theo giá thịt/xương địa phương.</li>
                 <li><strong>Cảnh báo đỏ khi Food Cost vượt trần</strong> 45%.</li>
-                <li><strong>Tính chính xác số tô hòa vốn ngày/tháng</strong> cho cả kênh tại quán &amp; App giao hàng.</li>
+                <li><strong>Tính chính xác điểm hòa vốn &amp; số tô hòa vốn ngày/tháng</strong> cho cả kênh tại quán &amp; App giao hàng.</li>
+                <li><strong>Đối chiếu tồn – hủy cuối ca</strong> để chặn thất thoát nguyên liệu trước khi thành tiền mất.</li>
                 <li><strong>Bảng dự phóng dòng tiền 13 tuần</strong> với 3 kịch bản.</li>
               </ul>
             </div>
@@ -775,78 +967,84 @@
     <section class="pricing" id="thanh-toan">
       <div class="container">
         <div class="section-head">
-          <span class="kicker">Ưu đãi ra mắt</span>
+          <span class="kicker">Tầng 2 · Sản phẩm cốt lõi</span>
           <h2>Nhận trọn bộ hôm nay</h2>
+          <p>Cẩm nang 6 chương + Bộ file Excel Full — kinh nghiệm thực chiến từ vận hành quán Phở Kim.</p>
         </div>
 
         <div class="price-card">
           <div class="price-old">Giá gốc: 1.290.000đ</div>
           <div class="price-now"><small>đ</small>499.000</div>
           <p class="price-note">Sở hữu trọn đời · Tặng miễn phí mọi bản cập nhật sau</p>
-          <a class="btn btn-brand btn-lg btn-block" href="#thanh-toan-buoc">Xem hướng dẫn thanh toán</a>
+          <button class="btn btn-brand btn-lg btn-block" type="button" data-modal-open="checkout-modal">Đặt mua &amp; nhận mã QR chuyển khoản</button>
+          <p class="field-hint">Thanh toán chuyển khoản ngân hàng · Tài liệu tự động gửi qua email trong 1–2 phút</p>
         </div>
 
-        <div class="checkout" id="thanh-toan-buoc">
-          <!-- Bước 1: Nhập email + SĐT để sinh mã đơn & QR động -->
-          <div class="step">
-            <div class="step-num">1</div>
-            <div class="step-body">
-              <h3>Nhập Email nhận tài liệu &amp; Số điện thoại Zalo</h3>
-              <p>Hệ thống sinh <strong>mã đơn riêng</strong> và <strong>mã QR chuyển khoản động</strong> đúng số tiền. Email bạn nhập là email duy nhất được cấp quyền đọc Web Docs sau khi thanh toán.</p>
-              <form class="order-form" id="order-form" novalidate>
-                <div class="field">
-                  <label for="customer-email">Email nhận tài liệu <span class="req" aria-hidden="true">*</span></label>
-                  <input id="customer-email" name="email" type="email" placeholder="khachhang@gmail.com"
-                         required autocomplete="email" inputmode="email" autocapitalize="none"
-                         autocorrect="off" spellcheck="false" />
-                  <p class="field-hint">Đây là email đăng nhập Web Docs bằng OTP. Kiểm tra kỹ trước khi tạo mã.</p>
-                </div>
-                <div class="field">
-                  <label for="customer-phone">Số điện thoại Zalo <span class="req" aria-hidden="true">*</span></label>
-                  <input id="customer-phone" name="phone" type="tel" placeholder="0912345678"
-                         required autocomplete="tel" inputmode="tel" />
-                  <p class="field-hint">Admin dùng số này để hỗ trợ và đối soát khi cần.</p>
-                </div>
-                <p class="form-error" id="order-error" role="alert" hidden></p>
-                <button class="btn btn-brand btn-lg btn-block" id="order-submit" type="submit">Tạo thông tin &amp; Mã QR chuyển khoản</button>
-              </form>
+        <ol class="checkout-flow">
+          <li>
+            <span class="cf-num" aria-hidden="true">1</span>
+            <span class="cf-text"><strong>Nhập email + SĐT Zalo</strong>Hệ thống cấp mã đơn riêng và mã QR đúng số tiền 499.000đ.</span>
+          </li>
+          <li>
+            <span class="cf-num" aria-hidden="true">2</span>
+            <span class="cf-text"><strong>Quét VietQR &amp; chuyển khoản</strong>Giữ nguyên nội dung chuyển khoản để hệ thống khớp đúng đơn.</span>
+          </li>
+          <li>
+            <span class="cf-num" aria-hidden="true">3</span>
+            <span class="cf-text"><strong>Nhận email đăng nhập</strong>Mở Web Docs bằng OTP và dùng trọn đời, kèm mọi bản cập nhật.</span>
+          </li>
+        </ol>
+        <p class="pricing-note">Bấm nút phía trên để mở hộp thoại đặt mua — thông tin ngân hàng, số tài khoản, chủ tài khoản và nội dung chuyển khoản mẫu hiển thị đầy đủ ngay trong hộp thoại.</p>
+      </div>
+    </section>
+
+    <!-- ======== KHỐI 5B · TẦNG 3 · TƯ VẤN 1-1 & SETUP ======== -->
+    <section class="consult" id="tu-van-1-1">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Tầng 3 · Dịch vụ 1-1 cùng đội ngũ Phở Kim</span>
+          <h2>Tư vấn Thẩm định Mặt bằng, Rà soát Thất thoát &amp; Setup Vận hành Quán Phở 1-1</h2>
+          <p>Dành cho chủ quán sắp mở muốn tránh mất tiền oan — hoặc quán đang chạy nhưng không thấy lãi.</p>
+        </div>
+
+        <div class="consult-card">
+          <div class="consult-main">
+            <h3>Không bán gói chung. Đội ngũ Phở Kim làm việc trực tiếp trên tình trạng quán của bạn.</h3>
+            <p>
+              Cẩm nang giúp bạn có quy trình chuẩn để tự làm. Còn nếu bạn cần người có kinh nghiệm
+              vận hành thực tế cùng soi từng điểm mù trước khi xuống tiền — đây là phần đồng hành 1-1.
+            </p>
+
+            <div class="consult-audience">
+              <div class="audience-card">
+                <span class="who">Sắp mở quán</span>
+                <h4>Tránh mất tiền oan trước khi cọc</h4>
+                <p>Thẩm định mặt bằng, lưu lượng khách, hạ tầng điện – nước – khí, khả năng cải tạo và rủi ro PCCC trước khi ký hợp đồng.</p>
+              </div>
+              <div class="audience-card">
+                <span class="who">Đang chạy quán</span>
+                <h4>Tìm lại phần lợi nhuận đang thất thoát</h4>
+                <p>Rà soát định lượng – cân thực tế – tồn cuối ca, soi Food Cost từng món và điểm rò rỉ nguyên liệu, nhân sự, ca vận hành.</p>
+              </div>
             </div>
+
+            <ul class="chapter-list">
+              <li><strong>Thẩm định mặt bằng:</strong> đánh giá vị trí, diện tích sử dụng, luồng bếp – phục vụ, chi phí cải tạo và khả năng sinh lời theo mô hình phở.</li>
+              <li><strong>Rà soát thất thoát:</strong> đối chiếu công thức chuẩn với hao hụt thực đo, kiểm tra tồn – hủy cuối ca và food cost toàn menu.</li>
+              <li><strong>Setup vận hành:</strong> chuẩn hóa SOP bếp – phục vụ – mở/đóng ca, biểu mẫu kiểm kho, phân ca và đào tạo nhân sự tại quán.</li>
+              <li><strong>Đồng hành 1-1:</strong> làm việc trực tiếp với đội ngũ đang vận hành quán Phở Kim, lộ trình điều chỉnh theo tình trạng thực tế.</li>
+            </ul>
           </div>
 
-          <!-- Bước 2: Thanh toán bằng QR động (chỉ hiện sau khi tạo đơn) -->
-          <div class="step" id="payment-step" hidden>
-            <div class="step-num">2</div>
-            <div class="step-body">
-              <h3>Quét mã QR và chuyển khoản</h3>
-              <p>Mở app ngân hàng, quét mã VietQR bên dưới. <strong>Giữ nguyên nội dung chuyển khoản</strong> để hệ thống nhận diện đúng đơn của bạn.</p>
-              <div class="payment-card">
-                <div class="qr-wrap">
-                  <img id="qr-image" alt="Mã QR chuyển khoản VietQR" width="260" height="260" />
-                </div>
-                <div class="bank-info">
-                  <div class="row"><span class="lbl">Ngân hàng</span><span class="val" id="pay-bank">—</span></div>
-                  <div class="row"><span class="lbl">Số tài khoản</span><span class="val" id="pay-account">—</span></div>
-                  <div class="row"><span class="lbl">Chủ tài khoản</span><span class="val" id="pay-account-name">—</span></div>
-                  <div class="row"><span class="lbl">Số tiền</span><span class="val" id="pay-amount">—</span></div>
-                </div>
-                <div class="transfer-box" style="margin-bottom:12px;">
-                  <div class="transfer-head">
-                    <span class="lbl">Nội dung chuyển khoản (bắt buộc giữ nguyên)</span>
-                    <button class="btn btn-ghost btn-sm" type="button" data-copy-target="#pay-content">Copy nội dung</button>
-                  </div>
-                  <code class="transfer-syntax" id="pay-content">CNPHO0000</code>
-                </div>
-                <div class="step-actions">
-                  <button class="btn btn-ghost" type="button" data-copy-target="#pay-account">Copy số tài khoản</button>
-                </div>
-              </div>
-              <div class="transfer-warning auto-unlock" role="note">
-                <span class="warn-icon" aria-hidden="true">✓</span>
-                <span><strong>Tự động mở khóa:</strong> ngay sau khi chuyển khoản thành công, hệ thống đối chiếu mã đơn và <strong>tự gửi email hướng dẫn đăng nhập</strong> tới <strong id="pay-email">email của bạn</strong> — thường trong 1–2 phút. Nhớ kiểm tra cả mục Spam/Quảng cáo.</span>
-              </div>
-              <p class="support-line">Chưa nhận được email sau 10 phút? Liên hệ Zalo <a href="https://zalo.me/0938983385" target="_blank" rel="noopener">0938983385</a> kèm mã đơn <strong id="pay-order-code">—</strong> để được hỗ trợ ngay.</p>
-            </div>
-          </div>
+          <aside class="consult-aside">
+            <span class="kicker">Phở Kim đồng hành</span>
+            <h3>Đặt lịch trao đổi trực tiếp</h3>
+            <p>Nhắn Zalo mô tả ngắn tình trạng quán (sắp mở / đang chạy, mặt bằng, số ghế, doanh thu ước tính). Đội ngũ Phở Kim sẽ hẹn lịch trao đổi và chốt phạm vi công việc bằng văn bản trước khi triển khai.</p>
+            <a class="btn btn-zalo btn-lg" href="https://zalo.me/0938983385" target="_blank" rel="noopener">Đặt lịch trao đổi trực tiếp qua Zalo (0938.983.385)</a>
+            <a class="btn btn-consult-call" href="tel:0938983385">Gọi Hotline 0938.983.385</a>
+            <a class="btn btn-consult-call" href="https://m.me/1402352619636386" target="_blank" rel="noopener">Nhắn Messenger</a>
+            <p class="consult-note">Phạm vi, thời gian và chi phí được báo rõ theo từng quán — không phát sinh ngoài thỏa thuận.</p>
+          </aside>
         </div>
       </div>
     </section>
@@ -899,6 +1097,26 @@
               Được. Bạn có thể mở Web Docs trên máy tính tiền của quán để nhân viên tra cứu quy trình vận hành hằng ngày, hoặc in biểu mẫu treo ở bếp. Điều khoản chỉ giới hạn: <strong>không phát tán ra ngoài hoặc bán lại cho bên thứ ba</strong>.
             </div></div>
           </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              File Excel hòa vốn miễn phí khác gì Bộ file Excel Full trong Cẩm nang?
+              <span class="icon">+</span>
+            </button>
+            <div class="faq-a"><div class="faq-a-inner">
+              Bản rút gọn (nhận qua Zalo) chỉ tập trung tính nhanh <strong>số tô hòa vốn</strong> từ chi phí cố định và lãi góp mỗi tô. Bộ Excel Full trong Cẩm nang gồm <strong>COGS từng tô, cảnh báo food cost, đối chiếu tồn – hủy cuối ca và dự phóng dòng tiền 13 tuần</strong> với 3 kịch bản.
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              Tư vấn 1-1 &amp; setup quán có nằm trong giá 499.000đ không?
+              <span class="icon">+</span>
+            </button>
+            <div class="faq-a"><div class="faq-a-inner">
+              Không. Cẩm nang là sản phẩm số 499.000đ để bạn tự triển khai theo quy trình. Dịch vụ <strong>thẩm định mặt bằng, rà soát thất thoát và setup vận hành 1-1</strong> là gói riêng; phạm vi, thời gian và chi phí được chốt bằng văn bản sau khi trao đổi trực tiếp qua Zalo <strong>0938.983.385</strong>.
+            </div></div>
+          </div>
         </div>
       </div>
     </section>
@@ -908,12 +1126,15 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-company">
-        <div class="brand">🍜 Cẩm Nang Mở &amp; Vận Hành Quán Phở Chuẩn Hóa Từ A–Z</div>
+        <div class="brand">🍜 Phở Kim — Cẩm Nang Mở &amp; Vận Hành Quán Phở Chuẩn Hóa Từ A–Z</div>
         <p class="company-info">
           <strong>Đơn vị chủ quản:</strong> CÔNG TY TNHH KIM LONG HOLDINGS<br />
           <strong>Mã số thuế:</strong> 0319226523<br />
           <strong>Địa chỉ trụ sở:</strong> 383-385 Dien Bien Phu, Thanh My Tay, TP. HCM<br />
-          <strong>Hotline / Zalo hỗ trợ:</strong> 0938983385 &nbsp;·&nbsp; <strong>Email:</strong> kimlongholdings.ltd@gmail.com
+          <strong>Hotline / Zalo hỗ trợ:</strong> <a href="tel:0938983385">0938.983.385</a> &nbsp;·&nbsp;
+          <a href="https://zalo.me/0938983385" target="_blank" rel="noopener">Chat Zalo</a> &nbsp;·&nbsp;
+          <a href="https://m.me/1402352619636386" target="_blank" rel="noopener">Messenger</a><br />
+          <strong>Email:</strong> <a href="mailto:kimlongholdings.ltd@gmail.com">kimlongholdings.ltd@gmail.com</a>
         </p>
       </div>
       <div class="footer-note">
@@ -925,9 +1146,9 @@
     </div>
 
     <div class="container footer-legal">
-      <a href="#" data-modal-open="legal-copyright">Bản quyền &amp; Phạm vi sử dụng</a>
-      <a href="#" data-modal-open="legal-privacy">Chính sách bảo mật thông tin khách hàng</a>
-      <a href="#" data-modal-open="legal-disclaimer">Tuyên bố miễn trừ trách nhiệm</a>
+      <a href="#legal-privacy" data-modal-open="legal-privacy">Chính sách bảo mật</a>
+      <a href="#legal-terms" data-modal-open="legal-terms">Điều khoản sử dụng</a>
+      <a href="#legal-refund" data-modal-open="legal-refund">Chính sách hoàn tiền &amp; hỗ trợ</a>
     </div>
 
     <div class="container footer-bottom">
@@ -952,40 +1173,303 @@
     </div>
   </div>
 
-  <!-- ======== MODAL PHÁP LÝ 1 · Bản quyền ======== -->
-  <div class="modal-backdrop" id="legal-copyright" role="dialog" aria-modal="true" aria-labelledby="legal-copyright-title">
+  <!-- ======== MODAL TẦNG 1 · NHẬN FILE EXCEL HÒA VỐN QUA ZALO ======== -->
+  <div class="modal-backdrop" id="lead-magnet-modal" role="dialog" aria-modal="true" aria-labelledby="lead-magnet-title">
     <div class="modal">
       <button class="modal-close" type="button" data-modal-close aria-label="Đóng">✕</button>
-      <h3 id="legal-copyright-title">Bản quyền &amp; Phạm vi sử dụng</h3>
-      <div class="legal-body">
-        <p>Toàn bộ nội dung Web Docs, quy trình vận hành chuẩn (SOP) và Bộ Công Cụ Tài Chính Excel thuộc bản quyền sở hữu trí tuệ của Công ty TNHH Kim Long Holdings.</p>
-        <p>Mỗi gói thanh toán cấp quyền truy cập riêng tư qua xác thực OTP cho <strong>01 email chính chủ</strong> để sử dụng nội bộ tại cơ sở kinh doanh của khách hàng; <strong>nghiêm cấm</strong> sao chép, chia sẻ công khai hoặc thương mại hóa lại dưới mọi hình thức.</p>
+      <span class="kicker">Tầng 1 · Quà tặng 0đ</span>
+      <h3 id="lead-magnet-title">🎁 File Excel Tính Hòa Vốn (Bản rút gọn)</h3>
+      <p class="modal-sub">Quà tặng miễn phí từ đội ngũ Phở Kim — nhận trực tiếp qua Zalo, không cần để lại email.</p>
+
+      <ul class="lead-gift-list">
+        <li><strong>Nhập chi phí cố định</strong> (mặt bằng, lương, điện nước) và giá bán mỗi tô.</li>
+        <li><strong>Tự ra số tô hòa vốn</strong> theo ngày và theo tháng, rõ ràng bằng con số.</li>
+        <li><strong>Bản rút gọn dùng ngay</strong> — mở bằng Excel hoặc Google Sheets, không cần thiết lập phức tạp.</li>
+      </ul>
+
+      <ol class="lead-steps">
+        <li><strong>Bấm nút Zalo bên dưới</strong> để mở cuộc trò chuyện với Phở Kim.</li>
+        <li><strong>Gửi tin nhắn mẫu</strong> (bấm “Sao chép tin nhắn” rồi dán vào Zalo).</li>
+        <li><strong>Nhận file ngay trong khung chat</strong> — đội ngũ phản hồi trong giờ làm việc.</li>
+      </ol>
+
+      <div class="lead-message">
+        <span class="lbl">Tin nhắn mẫu</span>
+        <code id="lead-zalo-message">Chào Phở Kim, gửi giúp mình file Excel tính hòa vốn rút gọn nhé</code>
+        <button class="btn btn-ghost btn-sm" type="button" data-copy-target="#lead-zalo-message">Sao chép tin nhắn</button>
+      </div>
+
+      <a class="btn btn-zalo btn-lg btn-block" href="https://zalo.me/0938983385" target="_blank" rel="noopener">Mở Zalo &amp; nhận file miễn phí</a>
+      <p class="field-hint center-hint">Miễn phí 100% · Không spam · Chỉ cần Zalo để nhận file.</p>
+    </div>
+  </div>
+
+  <!-- ======== MODAL ĐẶT MUA CẨM NANG 499.000Đ ======== -->
+  <div class="modal-backdrop" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+    <div class="modal modal-wide">
+      <button class="modal-close" type="button" data-modal-close aria-label="Đóng">✕</button>
+      <div class="checkout-modal-head">
+        <span class="kicker">Tầng 2 · Sản phẩm cốt lõi</span>
+        <h3 id="checkout-title">Đặt mua Cẩm nang Phở Kim — 499.000đ</h3>
+        <p class="modal-sub">Cẩm nang 6 chương + Bộ file Excel Full · Thanh toán chuyển khoản · Nhận tài liệu tự động qua email.</p>
+      </div>
+
+      <div class="transfer-box static-bank" id="static-bank-box">
+        <div class="transfer-head">
+          <span class="lbl">Thông tin nhận tiền</span>
+          <button class="btn btn-ghost btn-sm" type="button" data-copy-target="#static-bank-account">Sao chép số tài khoản</button>
+        </div>
+        <div class="bank-info">
+          <div class="row"><span class="lbl">Ngân hàng</span><span class="val" id="static-bank-name">Techcombank (TCB)</span></div>
+          <div class="row"><span class="lbl">Số tài khoản</span><span class="val" id="static-bank-account">656898989</span></div>
+          <div class="row"><span class="lbl">Chủ tài khoản</span><span class="val" id="static-bank-owner">CÔNG TY TNHH KIM LONG HOLDINGS</span></div>
+          <div class="row"><span class="lbl">Số tiền</span><span class="val" id="static-bank-amount">499.000đ</span></div>
+          <div class="row"><span class="lbl">Nội dung mẫu</span><span class="val" id="static-bank-content">CNPHOxxxx (cấp ở bước 2, ví dụ CNPHO8492)</span></div>
+        </div>
+        <p class="field-hint">Chỉ chuyển khoản <strong>sau khi bấm tạo đơn ở bước 1</strong> để hệ thống cấp đúng nội dung chuyển khoản cho riêng bạn.</p>
+      </div>
+
+      <div class="checkout">
+        <!-- Bước 1: Nhập email + SĐT để sinh mã đơn & QR động -->
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>Nhập Email nhận tài liệu &amp; Số điện thoại Zalo</h3>
+            <p>Hệ thống sinh <strong>mã đơn riêng</strong> và <strong>mã QR chuyển khoản động</strong> đúng số tiền. Email bạn nhập là email duy nhất được cấp quyền đọc Web Docs sau khi thanh toán.</p>
+            <form class="order-form" id="order-form" novalidate>
+              <div class="field">
+                <label for="customer-email">Email nhận tài liệu <span class="req" aria-hidden="true">*</span></label>
+                <input id="customer-email" name="email" type="email" placeholder="khachhang@gmail.com"
+                       required autocomplete="email" inputmode="email" autocapitalize="none"
+                       autocorrect="off" spellcheck="false" />
+                <p class="field-hint">Đây là email đăng nhập Web Docs bằng OTP. Kiểm tra kỹ trước khi tạo mã.</p>
+              </div>
+              <div class="field">
+                <label for="customer-phone">Số điện thoại Zalo <span class="req" aria-hidden="true">*</span></label>
+                <input id="customer-phone" name="phone" type="tel" placeholder="0912345678"
+                       required autocomplete="tel" inputmode="tel" />
+                <p class="field-hint">Admin dùng số này để hỗ trợ và đối soát khi cần.</p>
+              </div>
+              <p class="form-error" id="order-error" role="alert" hidden></p>
+              <button class="btn btn-brand btn-lg btn-block" id="order-submit" type="submit">Tạo thông tin &amp; Mã QR chuyển khoản</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Bước 2: Thanh toán bằng QR động (chỉ hiện sau khi tạo đơn) -->
+        <div class="step" id="payment-step" hidden>
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>Quét mã QR và chuyển khoản</h3>
+            <p>Mở app ngân hàng, quét mã VietQR bên dưới. <strong>Giữ nguyên nội dung chuyển khoản</strong> để hệ thống nhận diện đúng đơn của bạn.</p>
+            <div class="payment-card">
+              <div class="qr-wrap">
+                <img id="qr-image" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Mã QR chuyển khoản VietQR" width="260" height="260" />
+              </div>
+              <div class="bank-info">
+                <div class="row"><span class="lbl">Ngân hàng</span><span class="val" id="pay-bank">—</span></div>
+                <div class="row"><span class="lbl">Số tài khoản</span><span class="val" id="pay-account">—</span></div>
+                <div class="row"><span class="lbl">Chủ tài khoản</span><span class="val" id="pay-account-name">—</span></div>
+                <div class="row"><span class="lbl">Số tiền</span><span class="val" id="pay-amount">—</span></div>
+              </div>
+              <div class="transfer-box">
+                <div class="transfer-head">
+                  <span class="lbl">Nội dung chuyển khoản (bắt buộc giữ nguyên)</span>
+                  <button class="btn btn-ghost btn-sm" type="button" data-copy-target="#pay-content">Sao chép nội dung</button>
+                </div>
+                <code class="transfer-syntax" id="pay-content">CNPHO0000</code>
+              </div>
+              <div class="step-actions">
+                <button class="btn btn-ghost" type="button" data-copy-target="#pay-account">Sao chép số tài khoản</button>
+              </div>
+            </div>
+            <div class="transfer-warning auto-unlock" role="note">
+              <span class="warn-icon" aria-hidden="true">✓</span>
+              <span><strong>Tự động mở khóa:</strong> ngay sau khi chuyển khoản thành công, hệ thống đối chiếu mã đơn và <strong>tự gửi email hướng dẫn đăng nhập</strong> tới <strong id="pay-email">email của bạn</strong> — thường trong 1–2 phút. Nhớ kiểm tra cả mục Spam/Quảng cáo.</span>
+            </div>
+            <p class="support-line">Chưa nhận được email sau 10 phút? Liên hệ kèm mã đơn <strong id="pay-order-code">—</strong> để được hỗ trợ ngay.</p>
+            <div class="support-contacts">
+              <p class="support-title">Cần hỗ trợ ngay?</p>
+              <a class="support-chip support-zalo" href="https://zalo.me/0938983385" target="_blank" rel="noopener">Chat Zalo</a>
+              <a class="support-chip support-call" href="tel:0938983385">Gọi 0938.983.385</a>
+              <a class="support-chip support-mess" href="https://m.me/1402352619636386" target="_blank" rel="noopener">Messenger</a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ======== MODAL PHÁP LÝ 2 · Bảo mật ======== -->
+  <!-- ======== MODAL PHÁP LÝ 1 · BẢO MẬT ======== -->
   <div class="modal-backdrop" id="legal-privacy" role="dialog" aria-modal="true" aria-labelledby="legal-privacy-title">
     <div class="modal">
       <button class="modal-close" type="button" data-modal-close aria-label="Đóng">✕</button>
-      <h3 id="legal-privacy-title">Chính sách bảo mật thông tin khách hàng</h3>
+      <h3 id="legal-privacy-title">Chính sách bảo mật</h3>
+      <p class="modal-sub">Áp dụng cho website cam-nang-quan-pho.pages.dev và dịch vụ của Công ty TNHH Kim Long Holdings (thương hiệu Phở Kim). Cập nhật: 02/12/2026.</p>
       <div class="legal-body">
-        <p>Công ty TNHH Kim Long Holdings chỉ thu thập <strong>Email</strong> và <strong>Số điện thoại</strong> của khách hàng nhằm mục đích cấp quyền đăng nhập hệ thống Web Docs, gửi thông báo cập nhật phiên bản mới và xuất hóa đơn điện tử theo quy định pháp luật; cam kết <strong>không chia sẻ cho bên thứ ba</strong>.</p>
+        <p>Công ty TNHH Kim Long Holdings tôn trọng quyền riêng tư của khách hàng. Chính sách này giải thích chúng tôi thu thập dữ liệu gì, dùng để làm gì, lưu trong bao lâu và bạn có những quyền gì.</p>
+
+        <h4>1. Dữ liệu chúng tôi thu thập</h4>
+        <ul>
+          <li><strong>Thông tin bạn chủ động cung cấp:</strong> email nhận tài liệu, số điện thoại Zalo, nội dung tin nhắn khi liên hệ hỗ trợ.</li>
+          <li><strong>Dữ liệu đơn hàng:</strong> mã đơn, số tiền, trạng thái thanh toán, thời điểm giao dịch do đối tác thanh toán gửi về.</li>
+          <li><strong>Dữ liệu kỹ thuật tối thiểu:</strong> nhật ký truy cập Web Docs (thời điểm đăng nhập, mã OTP đã dùng) nhằm bảo vệ tài khoản và chống chia sẻ trái phép.</li>
+        </ul>
+        <p>Chúng tôi <strong>không</strong> thu thập thông tin thanh toán như số thẻ ngân hàng; giao dịch được thực hiện trực tiếp qua ứng dụng ngân hàng của bạn.</p>
+
+        <h4>2. Mục đích sử dụng</h4>
+        <ul>
+          <li>Cấp quyền truy cập Web Docs và gửi email hướng dẫn đăng nhập sau khi thanh toán.</li>
+          <li>Đối soát giao dịch, hỗ trợ kỹ thuật, xử lý hoàn tiền và khiếu nại.</li>
+          <li>Xuất hóa đơn, lưu trữ chứng từ theo quy định pháp luật.</li>
+          <li>Thông báo bản cập nhật hoặc thay đổi quan trọng của sản phẩm, dịch vụ.</li>
+        </ul>
+
+        <h4>3. Cơ sở xử lý và sự đồng ý</h4>
+        <p>Việc bạn gửi thông tin qua biểu mẫu đặt mua hoặc liên hệ Zalo được hiểu là bạn đồng ý để chúng tôi xử lý dữ liệu cho các mục đích nêu trên. Bạn có thể rút lại sự đồng ý bất kỳ lúc nào; việc rút lại có thể khiến chúng tôi không thể tiếp tục cung cấp dịch vụ.</p>
+
+        <h4>4. Chia sẻ dữ liệu</h4>
+        <p>Chúng tôi <strong>không bán, cho thuê hoặc trao đổi</strong> dữ liệu khách hàng. Dữ liệu chỉ được chia sẻ ở mức tối thiểu với các nhà cung cấp hạ tầng phục vụ vận hành, gồm: nền tảng Cloudflare (lưu trữ website và kiểm soát truy cập), SePay (đối soát giao dịch ngân hàng) và Resend (gửi email giao dịch). Các bên này chỉ được dùng dữ liệu để thực hiện dịch vụ cho Phở Kim. Chúng tôi có thể cung cấp thông tin khi có yêu cầu hợp pháp từ cơ quan nhà nước có thẩm quyền.</p>
+
+        <h4>5. Thời gian lưu trữ và bảo mật</h4>
+        <ul>
+          <li>Dữ liệu đơn hàng chờ thanh toán được lưu tối đa <strong>07 ngày</strong>, sau đó tự động xóa.</li>
+          <li>Dữ liệu tài khoản và quyền truy cập được lưu trong thời gian tài khoản còn hiệu lực và thêm thời hạn cần thiết để đối soát, giải quyết tranh chấp hoặc đáp ứng nghĩa vụ pháp lý.</li>
+          <li>Website dùng HTTPS; Web Docs bảo vệ bằng OTP và phân quyền truy cập. Tuy nhiên, không có hệ thống nào an toàn tuyệt đối — bạn cần bảo mật email, điện thoại và mã OTP của mình.</li>
+        </ul>
+        <p>Website không cài mã quảng cáo, không bán dữ liệu cho bên thứ ba. Hạ tầng Cloudflare có thể đặt cookie kỹ thuật cần thiết để bảo mật và vận hành trang.</p>
+
+        <h4>6. Quyền của bạn</h4>
+        <p>Theo quy định pháp luật Việt Nam về bảo vệ dữ liệu cá nhân, bạn có quyền: được biết, truy cập, chỉnh sửa, xóa dữ liệu; rút lại sự đồng ý; phản đối hoặc hạn chế xử lý; khiếu nại, tố cáo và yêu cầu bồi thường thiệt hại. Để thực hiện, hãy liên hệ Zalo <a href="https://zalo.me/0938983385" target="_blank" rel="noopener">0938.983.385</a> hoặc email <a href="mailto:kimlongholdings.ltd@gmail.com">kimlongholdings.ltd@gmail.com</a>. Chúng tôi phản hồi trong vòng <strong>07 ngày làm việc</strong>.</p>
+
+        <h4>7. Thay đổi chính sách</h4>
+        <p>Chính sách có thể được cập nhật để phù hợp với pháp luật và hoạt động thực tế. Bản cập nhật sẽ hiển thị tại trang này kèm ngày hiệu lực. Việc tiếp tục sử dụng dịch vụ sau khi cập nhật được hiểu là bạn chấp nhận nội dung mới.</p>
+        <p><strong>Công ty TNHH Kim Long Holdings</strong> · MST 0319226523 · 383-385 Dien Bien Phu, Thanh My Tay, TP. HCM.</p>
       </div>
     </div>
   </div>
 
-  <!-- ======== MODAL PHÁP LÝ 3 · Miễn trừ trách nhiệm ======== -->
-  <div class="modal-backdrop" id="legal-disclaimer" role="dialog" aria-modal="true" aria-labelledby="legal-disclaimer-title">
+  <!-- ======== MODAL PHÁP LÝ 2 · ĐIỀU KHOẢN SỬ DỤNG ======== -->
+  <div class="modal-backdrop" id="legal-terms" role="dialog" aria-modal="true" aria-labelledby="legal-terms-title">
     <div class="modal">
       <button class="modal-close" type="button" data-modal-close aria-label="Đóng">✕</button>
-      <h3 id="legal-disclaimer-title">Tuyên bố miễn trừ trách nhiệm tài chính &amp; vận hành</h3>
+      <h3 id="legal-terms-title">Điều khoản sử dụng</h3>
+      <p class="modal-sub">Áp dụng cho sản phẩm Cẩm nang Phở Kim và dịch vụ tư vấn 1-1. Cập nhật: 02/12/2026.</p>
       <div class="legal-body">
-        <p>Các chỉ số tài chính mẫu trong bộ tài liệu (như giá vốn 35.963đ/tô, tỷ lệ Food Cost 79,9%, điểm hòa vốn hay dòng tiền 13 tuần) được xây dựng dựa trên bộ định mức chuẩn hóa 100L tại thời điểm kiểm toán, nhằm mục đích tham khảo và hướng dẫn lập kế hoạch.</p>
-        <p>Kết quả doanh thu và lợi nhuận thực tế của từng quán phụ thuộc vào giá nguyên liệu địa phương, chi phí mặt bằng và năng lực quản trị vận hành của từng chủ cơ sở.</p>
+        <h4>1. Phạm vi điều khoản</h4>
+        <p>Các điều khoản này điều chỉnh việc truy cập website, mua và sử dụng Cẩm nang Mở &amp; Vận hành Quán Phở (sản phẩm số) và dịch vụ tư vấn, setup vận hành 1-1 do Công ty TNHH Kim Long Holdings (thương hiệu Phở Kim) cung cấp. Khi đặt mua hoặc sử dụng dịch vụ, bạn đồng ý với các điều khoản này.</p>
+
+        <h4>2. Sản phẩm và quyền truy cập</h4>
+        <ul>
+          <li>Cẩm nang gồm <strong>06 chương với 28 tài liệu chuyên sâu + 01 trang tổng quan</strong> trên Web Docs và <strong>Bộ file Excel Full</strong> tự động tính giá vốn (COGS), điểm hòa vốn và đối chiếu tồn – hủy cuối ca.</li>
+          <li>Mỗi giao dịch cấp quyền truy cập cho <strong>01 email chính chủ</strong> thông qua xác thực OTP. Quyền truy cập có hiệu lực trọn đời và bao gồm các bản cập nhật được phát hành sau đó.</li>
+          <li>Giá niêm yết hiện tại là <strong>499.000đ</strong> (giá gốc 1.290.000đ). Giá có thể thay đổi theo từng thời điểm nhưng không ảnh hưởng đến đơn đã thanh toán.</li>
+        </ul>
+
+        <h4>3. Bản quyền và phạm vi sử dụng</h4>
+        <p>Toàn bộ nội dung Web Docs, quy trình vận hành chuẩn (SOP), biểu mẫu và Bộ file Excel thuộc sở hữu trí tuệ của Công ty TNHH Kim Long Holdings. Khách hàng được phép sử dụng nội bộ tại cơ sở kinh doanh của mình, in biểu mẫu để dùng tại quán và cho nhân viên tra cứu trên thiết bị của quán.</p>
+        <p><strong>Nghiêm cấm</strong> sao chép, phát tán công khai, chia sẻ ngoài phạm vi cơ sở, bán lại hoặc thương mại hóa nội dung dưới mọi hình thức. Vi phạm có thể dẫn đến khóa quyền truy cập và xử lý theo pháp luật.</p>
+
+        <h4>4. Trách nhiệm của khách hàng</h4>
+        <ul>
+          <li>Cung cấp email và số điện thoại chính xác; tự bảo mật email, mã OTP và không chia sẻ tài khoản.</li>
+          <li>Không sử dụng dịch vụ vào mục đích trái pháp luật, gây hại đến Phở Kim hoặc bên thứ ba.</li>
+          <li>Thông báo ngay cho Phở Kim khi phát hiện truy cập trái phép hoặc sai thông tin đơn hàng.</li>
+        </ul>
+
+        <h4>5. Thanh toán và giao sản phẩm</h4>
+        <p>Khách thanh toán bằng chuyển khoản ngân hàng theo thông tin hệ thống cấp trong hộp thoại đặt mua, giữ nguyên nội dung chuyển khoản để được đối soát tự động. Sau khi tiền vào, hệ thống gửi email hướng dẫn đăng nhập, thường trong 1–2 phút. Nếu sau 10 phút chưa nhận được, khách liên hệ Zalo <a href="https://zalo.me/0938983385" target="_blank" rel="noopener">0938.983.385</a> kèm mã đơn.</p>
+
+        <h4>6. Dịch vụ tư vấn và setup 1-1</h4>
+        <p>Dịch vụ tư vấn thẩm định mặt bằng, rà soát thất thoát và setup vận hành là dịch vụ riêng, <strong>không nằm trong giá 499.000đ</strong> của Cẩm nang. Phạm vi công việc, thời gian, người thực hiện và chi phí được hai bên thống nhất bằng văn bản trước khi triển khai. Kết quả tư vấn phụ thuộc vào tình trạng thực tế của quán và mức độ phối hợp của khách hàng.</p>
+
+        <h4>7. Miễn trừ trách nhiệm và giới hạn trách nhiệm</h4>
+        <p>Các chỉ số tài chính mẫu trong tài liệu (như giá vốn 35.963đ/tô, tỷ lệ Food Cost 79,9%, điểm hòa vốn hay dòng tiền 13 tuần) được xây dựng từ bộ định mức chuẩn hóa mẻ 100L tại thời điểm kiểm toán, chỉ mang tính <strong>tham khảo và hướng dẫn lập kế hoạch</strong>. Kết quả thực tế phụ thuộc vào giá nguyên liệu địa phương, mặt bằng, nhân sự và năng lực quản trị của từng chủ quán; Phở Kim không bảo đảm doanh thu hay lợi nhuận cụ thể.</p>
+        <p>Tài liệu không phải lời khuyên đầu tư, pháp lý hay kế toán cá nhân. Trong phạm vi pháp luật cho phép, trách nhiệm của Phở Kim đối với một khiếu nại không vượt quá số tiền khách đã thanh toán cho sản phẩm hoặc dịch vụ liên quan.</p>
+
+        <h4>8. Thay đổi và chấm dứt</h4>
+        <p>Phở Kim có thể cập nhật nội dung, tính năng hoặc điều khoản để phù hợp với hoạt động thực tế và quy định pháp luật. Thay đổi quan trọng sẽ được thông báo qua email hoặc website. Chúng tôi có quyền tạm khóa hoặc chấm dứt quyền truy cập nếu phát hiện hành vi vi phạm bản quyền, chia sẻ trái phép hoặc gian lận thanh toán.</p>
+
+        <h4>9. Luật áp dụng và giải quyết tranh chấp</h4>
+        <p>Điều khoản này được điều chỉnh bởi pháp luật Việt Nam. Hai bên ưu tiên giải quyết tranh chấp thông qua thương lượng. Nếu không đạt kết quả, tranh chấp được đưa ra Tòa án có thẩm quyền theo quy định pháp luật.</p>
+
+        <h4>10. Liên hệ</h4>
+        <p>Công ty TNHH Kim Long Holdings · MST 0319226523 · 383-385 Dien Bien Phu, Thanh My Tay, TP. HCM · Zalo/Hotline <a href="tel:0938983385">0938.983.385</a> · Email <a href="mailto:kimlongholdings.ltd@gmail.com">kimlongholdings.ltd@gmail.com</a>.</p>
       </div>
     </div>
   </div>
+
+  <!-- ======== MODAL PHÁP LÝ 3 · HOÀN TIỀN & HỖ TRỢ ======== -->
+  <div class="modal-backdrop" id="legal-refund" role="dialog" aria-modal="true" aria-labelledby="legal-refund-title">
+    <div class="modal">
+      <button class="modal-close" type="button" data-modal-close aria-label="Đóng">✕</button>
+      <h3 id="legal-refund-title">Chính sách hoàn tiền &amp; hỗ trợ</h3>
+      <p class="modal-sub">Áp dụng cho Cẩm nang số và dịch vụ tư vấn, setup 1-1 của Phở Kim. Cập nhật: 02/12/2026.</p>
+      <div class="legal-body">
+        <h4>1. Phạm vi áp dụng</h4>
+        <p>Chính sách này quy định điều kiện hoàn tiền, cách thức hỗ trợ kỹ thuật và xử lý khiếu nại đối với: (a) sản phẩm Cẩm nang Mở &amp; Vận hành Quán Phở — gói 499.000đ; (b) dịch vụ tư vấn thẩm định mặt bằng, rà soát thất thoát và setup vận hành 1-1.</p>
+
+        <h4>2. Hoàn tiền sản phẩm Cẩm nang số</h4>
+        <p>Do đây là sản phẩm số được giao ngay sau thanh toán, khách hàng được yêu cầu hoàn tiền trong vòng <strong>07 ngày</strong> kể từ ngày thanh toán nếu thuộc một trong các trường hợp:</p>
+        <ul>
+          <li>Không nhận được quyền truy cập dù đã cung cấp đúng email và Phở Kim không khắc phục được.</li>
+          <li>Nội dung nhận được khác biệt nghiêm trọng so với mô tả trên trang bán hàng.</li>
+          <li>Lỗi kỹ thuật khiến khách không thể sử dụng tài liệu và lỗi chưa được khắc phục trong <strong>03 ngày làm việc</strong> kể từ khi khách báo.</li>
+        </ul>
+        <p>Trường hợp khách đã đăng nhập và khai thác toàn bộ nội dung, yêu cầu hoàn tiền sẽ không được chấp nhận, trừ khi pháp luật có quy định khác hoặc có lỗi từ phía Phở Kim. Mọi trường hợp được xem xét trên cơ sở đối soát mã đơn, lịch sử truy cập và trao đổi hỗ trợ.</p>
+
+        <h4>3. Hoàn tiền dịch vụ tư vấn &amp; setup 1-1</h4>
+        <ul>
+          <li>Điều kiện thanh toán, tạm ứng, thời gian và phạm vi công việc được ghi rõ trong thỏa thuận riêng của từng gói dịch vụ.</li>
+          <li>Khách có thể dời hoặc hủy lịch làm việc trước <strong>24 giờ</strong> so với thời điểm đã hẹn mà không mất phí. Hủy sát giờ có thể bị trừ chi phí chuẩn bị theo thỏa thuận.</li>
+          <li>Phần công việc chưa thực hiện sẽ được hoàn lại tương ứng nếu Phở Kim không thể tiếp tục cung cấp dịch vụ. Phần công việc đã hoàn thành hoặc đã bàn giao không hoàn tiền.</li>
+          <li>Phát sinh ngoài phạm vi đã thỏa thuận sẽ được báo giá và xác nhận trước khi thực hiện.</li>
+        </ul>
+
+        <h4>4. Quy trình yêu cầu hoàn tiền</h4>
+        <ul>
+          <li><strong>Bước 1:</strong> Liên hệ Zalo <a href="https://zalo.me/0938983385" target="_blank" rel="noopener">0938.983.385</a> hoặc email <a href="mailto:kimlongholdings.ltd@gmail.com">kimlongholdings.ltd@gmail.com</a>, cung cấp mã đơn hoặc email đã thanh toán và mô tả vấn đề.</li>
+          <li><strong>Bước 2:</strong> Phở Kim phản hồi trong <strong>01 ngày làm việc</strong>, tiến hành đối soát và đề xuất hướng xử lý (khắc phục kỹ thuật hoặc hoàn tiền).</li>
+          <li><strong>Bước 3:</strong> Nếu đủ điều kiện hoàn tiền, tiền được chuyển lại vào tài khoản đã thanh toán trong <strong>03–07 ngày làm việc</strong> tùy ngân hàng. Phí chuyển hoàn do Phở Kim chịu khi lỗi thuộc về Phở Kim.</li>
+        </ul>
+
+        <h4>5. Hỗ trợ kỹ thuật và đồng hành sau mua</h4>
+        <ul>
+          <li>Hỗ trợ đăng nhập, cấp lại quyền truy cập, hướng dẫn sử dụng file Excel và xử lý lỗi hiển thị tài liệu.</li>
+          <li>Kênh hỗ trợ: Zalo <a href="https://zalo.me/0938983385" target="_blank" rel="noopener">0938.983.385</a>, Hotline <a href="tel:0938983385">0938.983.385</a>, Messenger <a href="https://m.me/1402352619636386" target="_blank" rel="noopener">m.me/1402352619636386</a> và email <a href="mailto:kimlongholdings.ltd@gmail.com">kimlongholdings.ltd@gmail.com</a>.</li>
+          <li>Thời gian phản hồi trong giờ làm việc hằng ngày; các yêu cầu ngoài giờ sẽ được xử lý vào ngày làm việc kế tiếp.</li>
+        </ul>
+
+        <h4>6. Quyền của người tiêu dùng</h4>
+        <p>Chính sách này không giới hạn hoặc loại trừ bất kỳ quyền lợi nào của người tiêu dùng theo pháp luật Việt Nam. Nếu khách hàng không đồng ý với cách xử lý, khách có quyền khiếu nại tới cơ quan bảo vệ người tiêu dùng có thẩm quyền.</p>
+
+        <h4>7. Liên hệ</h4>
+        <p>Công ty TNHH Kim Long Holdings · MST 0319226523 · 383-385 Dien Bien Phu, Thanh My Tay, TP. HCM · Zalo/Hotline <a href="tel:0938983385">0938.983.385</a> · Email <a href="mailto:kimlongholdings.ltd@gmail.com">kimlongholdings.ltd@gmail.com</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== CỤM NÚT LIÊN HỆ NHANH (FLOATING ACTION BUTTONS) ======== -->
+  <nav class="fab-stack" aria-label="Liên hệ nhanh với Phở Kim">
+    <a class="fab fab-zalo" href="https://zalo.me/0938983385" target="_blank" rel="noopener" aria-label="Chat Zalo 0938.983.385">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2.5C6.2 2.5 1.5 6.6 1.5 11.7c0 2.9 1.5 5.5 3.9 7.2-.1.9-.5 2.4-1.4 3.5-.2.3.1.7.4.6 1.8-.5 3.2-1.4 4.2-2.1 1.1.3 2.2.5 3.4.5 5.8 0 10.5-4.1 10.5-9.2S17.8 2.5 12 2.5z"/>
+      </svg>
+      <span class="fab-label">Chat Zalo</span>
+    </a>
+    <a class="fab fab-call" href="tel:0938983385" aria-label="Gọi hotline 0938.983.385">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.3 21 3 13.7 3 4.7c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.2 1.1l-2.3 2.2z"/>
+      </svg>
+      <span class="fab-label">Gọi Hotline</span>
+    </a>
+    <a class="fab fab-mess" href="https://m.me/1402352619636386" target="_blank" rel="noopener" aria-label="Nhắn Messenger cho Phở Kim">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2C6.5 2 2 6.1 2 11.3c0 2.9 1.4 5.5 3.7 7.2v3.3l3.4-1.9c.9.3 1.9.4 2.9.4 5.5 0 10-4.1 10-9.3S17.5 2 12 2zm1.1 12.3-2.6-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.4 5.8z"/>
+      </svg>
+      <span class="fab-label">Messenger</span>
+    </a>
+  </nav>
 
   <!-- ======== TOAST ======== -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1035,30 +1519,57 @@
       }
 
       function copyText(text, btn) {
+        var original = btn.textContent;
         var done = function () {
-          var original = btn.textContent;
           btn.textContent = 'Đã sao chép ✓';
           showToast('Đã sao chép vào bộ nhớ tạm');
           setTimeout(function () { btn.textContent = original; }, 2000);
         };
+        var fail = function () {
+          showToast('Không sao chép tự động được. Vui lòng chọn và sao chép thủ công.');
+        };
         if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(text).then(done).catch(function () { legacyCopy(text); done(); });
-        } else {
-          legacyCopy(text);
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            if (legacyCopy(text)) done(); else fail();
+          });
+        } else if (legacyCopy(text)) {
           done();
+        } else {
+          fail();
         }
       }
 
+      // Dự phòng cho trình duyệt cũ / WebView Zalo-Facebook / iOS không cấp quyền clipboard.
       function legacyCopy(text) {
         var ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '0';
+        ta.style.width = '1px';
+        ta.style.height = '1px';
+        ta.style.padding = '0';
+        ta.style.border = '0';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
+        ta.focus();
         ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
+        // iOS Safari cần select theo range thì lệnh copy mới ăn.
+        if (/ipad|iphone|ipod/i.test(navigator.userAgent)) {
+          var range = document.createRange();
+          range.selectNodeContents(ta);
+          var sel = window.getSelection();
+          if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+          ta.setSelectionRange(0, text.length);
+        }
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
         document.body.removeChild(ta);
+        return ok;
       }
 
       document.querySelectorAll('[data-copy], [data-copy-target]').forEach(function (btn) {
@@ -1075,14 +1586,33 @@
       });
 
       /* ---------- 3. Modal (xem trước cấu trúc + điều khoản pháp lý) ---------- */
+      var lastFocusEl = null;
       function openModalById(id) {
         var m = document.getElementById(id);
-        if (m) { m.classList.add('show'); document.body.style.overflow = 'hidden'; }
+        if (!m) return;
+        // Chỉ mở một hộp thoại tại một thời điểm để không chồng lớp.
+        document.querySelectorAll('.modal-backdrop.show').forEach(function (other) {
+          if (other !== m) other.classList.remove('show');
+        });
+        lastFocusEl = document.activeElement;
+        m.classList.add('show');
+        document.body.style.overflow = 'hidden';
+        var focusTarget = m.querySelector('.modal-close');
+        if (focusTarget) {
+          setTimeout(function () { try { focusTarget.focus(); } catch (e) {} }, 30);
+        }
       }
       function closeModalEl(m) {
         if (!m) return;
         m.classList.remove('show');
-        if (!document.querySelector('.modal-backdrop.show')) document.body.style.overflow = '';
+        if (!document.querySelector('.modal-backdrop.show')) {
+          document.body.style.overflow = '';
+          // Trả focus về nút đã mở hộp thoại để dùng bàn phím không bị mất vị trí.
+          if (lastFocusEl && document.body.contains(lastFocusEl) && typeof lastFocusEl.focus === 'function') {
+            try { lastFocusEl.focus(); } catch (e) {}
+          }
+          lastFocusEl = null;
+        }
       }
 
       document.querySelectorAll('[data-modal-open]').forEach(function (btn) {
@@ -1104,12 +1634,39 @@
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
           document.querySelectorAll('.modal-backdrop.show').forEach(closeModalEl);
+          return;
+        }
+        // Giữ phím Tab trong hộp thoại đang mở (accessibility).
+        if (e.key !== 'Tab') return;
+        var openModal = document.querySelector('.modal-backdrop.show .modal');
+        if (!openModal) return;
+        var focusables = Array.prototype.filter.call(
+          openModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+          function (el) { return el.offsetParent !== null; }
+        );
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault(); last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault(); first.focus();
         }
       });
+
+      // Hỗ trợ link trực tiếp dạng #legal-terms / #legal-refund / #checkout-modal.
+      var initialHash = (window.location.hash || '').replace('#', '');
+      if (initialHash) {
+        var initialModal = document.getElementById(initialHash);
+        if (initialModal && initialModal.classList.contains('modal-backdrop')) {
+          openModalById(initialHash);
+        }
+      }
 
       /* ---------- 4. Cuộn mượt (dự phòng cho trình duyệt cũ) ---------- */
       document.querySelectorAll('a[href^="#"]').forEach(function (a) {
         a.addEventListener('click', function (e) {
+          if (e.defaultPrevented) return;
           var id = a.getAttribute('href');
           if (id.length <= 1) return;
           var target = document.querySelector(id);
@@ -1130,6 +1687,26 @@
         HDB: 'HDBank', EIB: 'Eximbank', SCB: 'SCB', CAKE: 'Cake by VPBank'
       };
       var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      // Thông tin ngân hàng hiển thị trước khi tạo đơn (dự phòng khi API chậm/lỗi).
+      // PHẢI đồng bộ với [vars] trong auto-provisioning-worker/wrangler.toml.
+      var BANK_FALLBACK = {
+        code: 'TCB',
+        accountNo: '656898989',
+        accountName: 'CÔNG TY TNHH KIM LONG HOLDINGS',
+        amount: 499000
+      };
+
+      function fillStaticBank() {
+        var nameEl = document.getElementById('static-bank-name');
+        var accountEl = document.getElementById('static-bank-account');
+        var ownerEl = document.getElementById('static-bank-owner');
+        var amountEl = document.getElementById('static-bank-amount');
+        if (nameEl) nameEl.textContent = (BANK_NAMES[BANK_FALLBACK.code] || BANK_FALLBACK.code) + ' (' + BANK_FALLBACK.code + ')';
+        if (accountEl) accountEl.textContent = BANK_FALLBACK.accountNo;
+        if (ownerEl) ownerEl.textContent = BANK_FALLBACK.accountName;
+        if (amountEl) amountEl.textContent = formatAmount(BANK_FALLBACK.amount);
+      }
+      fillStaticBank();
 
       var orderForm = document.getElementById('order-form');
       var paymentStep = document.getElementById('payment-step');
@@ -1165,6 +1742,9 @@
         document.getElementById('pay-content').textContent = order.orderCode;
         document.getElementById('pay-email').textContent = email;
         document.getElementById('pay-order-code').textContent = order.orderCode;
+        // Đã có thông tin động của đúng đơn: ẩn bảng ngân hàng tĩnh để tránh trùng lặp.
+        var staticBankBox = document.getElementById('static-bank-box');
+        if (staticBankBox) staticBankBox.hidden = true;
         paymentStep.hidden = false;
         if (paymentStep.scrollIntoView) {
           paymentStep.scrollIntoView({ behavior: 'smooth', block: 'start' });

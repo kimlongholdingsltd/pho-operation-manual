@@ -1,6 +1,24 @@
-# Landing Page Bán Hàng — Cẩm Nang Mở & Vận Hành Quán Phở (v1.4.0)
+# Landing Page Bán Hàng — Cẩm Nang Mở & Vận Hành Quán Phở (v1.5.0)
 
 **URL công khai (đã deploy):** <https://cam-nang-quan-pho.pages.dev>
+
+## Cập nhật v1.5.0 — Phễu bán hàng 3 tầng
+
+- **Tầng 1 · Lead magnet 0đ:** nút “🎁 Nhận miễn phí File Excel Tính Hòa Vốn (Bản rút gọn)”
+  ngay Hero; mở hộp thoại hướng dẫn nhận file qua Zalo `0938.983.385`, kèm tin nhắn mẫu
+  copy được và nút mở thẳng `https://zalo.me/0938983385`.
+- **Tầng 2 · Sản phẩm cốt lõi 499.000đ:** hộp thoại đặt mua hiển thị **thông tin nhận tiền
+  đầy đủ** (ngân hàng, số tài khoản, chủ tài khoản, số tiền, nội dung mẫu) + nút
+  “Sao chép số tài khoản” chạy trên cả di động và máy tính. Sau khi tạo đơn, bảng thông tin
+  động thay thế và có thêm nút sao chép nội dung chuyển khoản.
+- **Tầng 3 · Dịch vụ 1-1:** section “Tư vấn Thẩm định Mặt bằng, Rà soát Thất thoát &
+  Setup Vận hành Quán Phở 1-1” với CTA đặt lịch qua Zalo `0938.983.385`.
+- **Liên hệ nhanh:** cụm FAB cố định góc dưới bên phải gồm Chat Zalo, Gọi Hotline,
+  Messenger. Trên màn hình ≤ 560px, cụm nút thu về icon tròn để không che nội dung.
+- **Pháp lý:** 3 link footer mở modal đầy đủ: Chính sách bảo mật, Điều khoản sử dụng,
+  Chính sách hoàn tiền & hỗ trợ. Hỗ trợ deep-link trực tiếp (`#legal-privacy`,
+  `#legal-terms`, `#legal-refund`, `#checkout-modal`).
+- **Thương hiệu:** đồng bộ tên “Phở Kim” ở header, hero, footer, meta title/description.
 
 Trang bán hàng **độc lập** (single-page static website), tách biệt hoàn toàn với
 Web Docs nội bộ trong `docs/`. Trang này được thiết kế để **xuất bản công khai
@@ -31,8 +49,9 @@ landing-page/
 > -define webp:method=6`) để sinh lại bộ WebP/JPEG tương ứng trước khi push.
 
 Toàn bộ CSS và JS được nhúng inline trong `index.html` để deploy chỉ cần **1 file**
-mà vẫn giữ nguyên hiệu ứng (FAQ accordion, copy nhanh, modal xem trước cấu trúc,
-modal điều khoản pháp lý).
+mà vẫn giữ nguyên hiệu ứng: FAQ accordion, sao chép nhanh (có fallback cho WebView
+Zalo/Facebook và iOS), modal xem trước cấu trúc, modal đặt mua 499.000đ,
+modal quà tặng Excel hòa vốn, 3 modal pháp lý và cụm nút liên hệ nổi.
 
 ---
 
@@ -81,9 +100,15 @@ Toàn bộ thông tin nhận tiền nằm trong **biến môi trường của Wo
 | `BANK_ACCOUNT_NAME` | Tên chủ tài khoản hiển thị | `CÔNG TY TNHH KIM LONG HOLDINGS` |
 | `ORDER_AMOUNT` | Số tiền thanh toán (VNĐ) | `499000` |
 
-Landing Page **không hard-code** STK/ngân hàng/số tiền — mọi thứ lấy từ response
-của `POST /api/orders`. Muốn đổi từ tài khoản cá nhân sang tài khoản công ty:
-sửa biến môi trường (hoặc `wrangler secret put`), **không cần sửa code giao diện**.
+Thông tin ngân hàng hiển thị **trong hộp thoại đặt mua trước khi tạo đơn** lấy từ hằng số
+`BANK_FALLBACK` trong `index.html` (hiện là TCB · 656898989 · CÔNG TY TNHH KIM LONG HOLDINGS
+· 499.000đ). Sau khi khách bấm tạo đơn, thông tin động từ response `POST /api/orders`
+sẽ thay thế và bảng tĩnh được ẩn đi.
+
+> **Quan trọng:** khi đổi tài khoản nhận tiền, phải sửa **cả hai nơi**:
+> `[vars]` trong `auto-provisioning-worker/wrangler.toml` (hoặc Secret trên Dashboard)
+> **và** `BANK_FALLBACK` trong `landing-page/index.html`, nếu không khách sẽ thấy
+> thông tin cũ trước khi bấm tạo đơn.
 
 > Nếu Worker trả lỗi `bank_not_configured`, nghĩa là thiếu một trong ba biến
 > `BANK_CODE`, `BANK_ACCOUNT_NO`, `BANK_ACCOUNT_NAME`.
@@ -124,8 +149,8 @@ Lỗi thường gặp: `400 invalid_email`, `400 invalid_phone`, `500 bank_not_c
 
 ## 4. Các placeholder còn lại trong `index.html`
 
-Thông tin ngân hàng đã chuyển sang Worker, nhưng **thông tin pháp nhân ở footer**
-vẫn sửa trực tiếp trong `index.html`:
+Thông tin ngân hàng động lấy từ Worker; bảng hiển thị trước khi tạo đơn lấy từ
+`BANK_FALLBACK` trong JS. **Thông tin pháp nhân ở footer** vẫn sửa trực tiếp trong `index.html`:
 
 | Nội dung | Vị trí |
 |---|---|
@@ -133,9 +158,14 @@ vẫn sửa trực tiếp trong `index.html`:
 | Địa chỉ trụ sở | Khối footer — `Địa chỉ trụ sở` |
 | Hotline / Zalo hỗ trợ | Footer + nút Zalo ở bước thanh toán + câu hỗ trợ `0938983385` |
 | Email hỗ trợ | Khối footer — `Email` |
+| Fallback ngân hàng | `BANK_FALLBACK` trong `<script>` cuối `index.html` |
 
-> Số Zalo `0938983385` xuất hiện ở: nút hỗ trợ sau thanh toán, câu “Chưa nhận được email”,
-> và footer. Khi đổi số, sửa cả `href="https://zalo.me/..."` lẫn chữ hiển thị.
+> Số Zalo `0938983385` xuất hiện ở: Hero (nút quà tặng), Tầng 3 tư vấn 1-1, bước thanh toán,
+> cụm FAB, footer và các modal pháp lý. Khi đổi số, sửa cả `href="https://zalo.me/..."`,
+> `tel:...` lẫn chữ hiển thị.
+>
+> Messenger dùng link `https://m.me/1402352619636386` ở Tầng 3, cụm FAB, bước thanh toán
+> và footer.
 
 ---
 
@@ -187,13 +217,22 @@ theo hướng dẫn của Cloudflare. Khi có domain mới, nhớ bổ sung doma
 2. Đã thay đúng thông tin pháp nhân ở footer (MST, địa chỉ, Zalo, email).
 3. Link Zalo `https://zalo.me/0938983385` trỏ đúng Zalo hỗ trợ.
 4. Link Web Docs trong email và trong câu hỏi FAQ trỏ đúng domain đang chạy.
-5. Bấm thử trên điện thoại: nhập email sai → hiện lỗi; SĐT sai → hiện lỗi;
+5. Bấm nút Hero/Header “Nhận Cẩm Nang” → hộp thoại đặt mua mở, thấy đủ **ngân hàng,
+   số tài khoản, chủ tài khoản, số tiền, nội dung mẫu** trước khi tạo đơn.
+6. Bấm thử trên điện thoại: nhập email sai → hiện lỗi; SĐT sai → hiện lỗi;
    nhập đúng → hiện QR, STK, chủ TK, số tiền, nội dung `CNPHOxxxx`.
-6. Bấm **Copy nội dung** / **Copy số tài khoản** → hiện “Đã sao chép ✓”.
-7. Quét QR bằng app ngân hàng → số tiền và nội dung được điền sẵn đúng.
-8. Chuyển khoản thử 499.000đ đúng nội dung → nhận email hướng dẫn trong 1–2 phút.
-9. Mở https://cam-nang-quan-pho.pages.dev bằng cửa sổ ẩn danh — xác nhận trang
-   vào thẳng và đang chạy đúng bản mới nhất.
+7. Bấm **Sao chép số tài khoản** / **Sao chép nội dung** ở cả bảng tĩnh và bảng động
+   → hiện “Đã sao chép ✓”; dán thử vào ghi chú để xác nhận đúng nội dung.
+8. Quét QR bằng app ngân hàng → số tiền và nội dung được điền sẵn đúng.
+9. Chuyển khoản thử 499.000đ đúng nội dung → nhận email hướng dẫn trong 1–2 phút.
+10. Bấm nút “🎁 Nhận miễn phí File Excel Tính Hòa Vốn” → modal mở, nút Zalo mở đúng
+    `https://zalo.me/0938983385`, nút sao chép tin nhắn mẫu hoạt động.
+11. Bấm 3 link footer → mở đúng modal Chính sách bảo mật / Điều khoản sử dụng /
+    Chính sách hoàn tiền & hỗ trợ, nội dung cuộn được trên điện thoại.
+12. Kiểm tra cụm FAB: Chat Zalo, Gọi Hotline (`tel:0938983385`), Messenger
+    (`https://m.me/1402352619636386`); trên màn hình hẹp chỉ hiện icon tròn.
+13. Mở https://cam-nang-quan-pho.pages.dev bằng cửa sổ ẩn danh — xác nhận trang
+    vào thẳng và đang chạy đúng bản mới nhất.
 
 ---
 

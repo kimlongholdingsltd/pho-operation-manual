@@ -15,6 +15,7 @@
  * Không dùng thư viện ngoài: toàn bộ là Web API có sẵn trong Workers runtime.
  */
 
+import { buildLandingPageComment } from "./comment";
 import { TOPICS, type Topic } from "./topics";
 
 // ---------------------------------------------------------------------------
@@ -62,6 +63,11 @@ export interface AutoPostResult {
   wordCount: number;
   postedAt: string;
   rotationReset: boolean;
+}
+
+/** Tuỳ chọn chạy tay: chỉ định đúng chủ đề cần đăng (dùng khi đăng lại bài đã xoá). */
+export interface AutoPostOptions {
+  topicId?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -143,10 +149,13 @@ interface GraphResponse {
  * (Gemini, đăng ảnh, KV). Lỗi bình luận link được ghi lại nhưng KHÔNG chặn
  * việc lưu lịch sử — bài đã lên tường thì không được đăng lại ngày hôm sau.
  */
-export async function runAutoPost(env: Env): Promise<AutoPostResult> {
+export async function runAutoPost(
+  env: Env,
+  options: AutoPostOptions = {},
+): Promise<AutoPostResult> {
   assertConfig(env);
 
-  const { topic, reset, postedCount } = await selectTopic(env);
+  const { topic, reset, postedCount } = await selectTopic(env, options.topicId);
   console.log(`Chọn chủ đề "${topic.id}" (đã đăng ${postedCount}/${TOPICS.length}, reset=${reset}).`);
 
   const caption = await generatePostText(env, topic);
@@ -231,13 +240,23 @@ interface TopicSelection {
   postedCount: number;
 }
 
-async function selectTopic(env: Env): Promise<TopicSelection> {
+async function selectTopic(env: Env, forcedTopicId?: string): Promise<TopicSelection> {
   const validIds = new Set(TOPICS.map((t) => t.id));
   const postedIds = (await readStringArray(env.FB_POSTS_KV, POSTED_KEY)).filter((id) =>
     validIds.has(id),
   );
-  const posted = new Set(postedIds);
 
+  // Chạy tay có chỉ định chủ đề: đăng đúng bài đó, kể cả khi đã nằm trong
+  // danh sách đã đăng (trường hợp xoá bài trên Fanpage rồi đăng lại).
+  if (forcedTopicId) {
+    const topic = TOPICS.find((t) => t.id === forcedTopicId);
+    if (!topic) {
+      throw new Error(`Không tìm thấy chủ đề "${forcedTopicId}".`);
+    }
+    return { topic, reset: false, postedCount: postedIds.length };
+  }
+
+  const posted = new Set(postedIds);
   let pool = TOPICS.filter((t) => !posted.has(t.id));
   const reset = pool.length === 0;
   if (reset) {
@@ -251,6 +270,32 @@ async function selectTopic(env: Env): Promise<TopicSelection> {
     reset,
     postedCount: postedIds.length,
   };
+}
+
+/**
+ * Bỏ một chủ đề khỏi `posted_topic_ids` — dùng khi bài cũ đã bị xoá trên
+ * Fanpage và cần đăng lại mà không muốn chờ hết vòng quay 30 bài.
+ * Lịch sử `post_history` giữ nguyên để đối chiếu.
+ */
+async function forgetPostedTopic(
+  env: Env,
+  topicId: string,
+): Promise<{ topicId: string; removed: boolean; postedCount: number }> {
+  const validIds = new Set(TOPICS.map((t) => t.id));
+  if (!validIds.has(topicId)) {
+    throw new Error(`Không tìm thấy chủ đề "${topicId}".`);
+  }
+
+  const current = (await readStringArray(env.FB_POSTS_KV, POSTED_KEY)).filter((id) =>
+    validIds.has(id),
+  );
+  const next = current.filter((id) => id !== topicId);
+  const removed = next.length !== current.length;
+
+  if (removed) {
+    await env.FB_POSTS_KV.put(POSTED_KEY, JSON.stringify(next));
+  }
+  return { topicId, removed, postedCount: next.length };
 }
 
 async function markTopicPosted(env: Env, topicId: string, reset: boolean): Promise<void> {
@@ -527,15 +572,6 @@ async function postPhoto(
   );
 }
 
-/** Câu bình luận gắn link Landing Page — tách hàm để test được chuỗi chính xác. */
-export function buildLandingPageComment(landingPageUrl: string): string {
-  return (
-    "Anh/chị cần file Excel tính giá vốn tự động và trọn bộ Cẩm nang Mở & Vận hành " +
-    "Quán Phở 6 chương do Phở Kim đúc kết thực chiến có thể tham khảo chi tiết tại đây: " +
-    landingPageUrl
-  );
-}
-
 async function postLandingPageComment(env: Env, postId: string): Promise<string> {
   const message = buildLandingPageComment(env.LANDING_PAGE_URL);
 
@@ -596,8 +632,11 @@ export default {
           topicsTotal: TOPICS.length,
           schedule: "00:30 UTC hằng ngày (07:30 giờ Việt Nam)",
           endpoints: {
-            "POST /trigger": "Đăng ngay 1 bài (yêu cầu Bearer ADMIN_TRIGGER_SECRET)",
+            "POST /trigger": "Đăng ngay 1 bài ngẫu nhiên (yêu cầu Bearer ADMIN_TRIGGER_SECRET)",
+            "POST /trigger?topicId=...": "Đăng đúng 1 chủ đề chỉ định, kể cả bài đã đăng lại",
             "GET /status": "Xem tiến độ 30 chủ đề + bài gần đây (yêu cầu Bearer)",
+            "POST /admin/forget-topic?topicId=...":
+              "Bỏ 1 chủ đề khỏi danh sách đã đăng để đăng lại (yêu cầu Bearer)",
           },
         });
       }
@@ -606,8 +645,20 @@ export default {
         if (!isAuthorized(request, env)) {
           return json(401, { ok: false, error: "unauthorized" });
         }
-        const result = await runAutoPost(env);
+        const topicId = url.searchParams.get("topicId")?.trim() || undefined;
+        const result = await runAutoPost(env, topicId ? { topicId } : {});
         return json(200, result);
+      }
+
+      if (request.method === "POST" && url.pathname === "/admin/forget-topic") {
+        if (!isAuthorized(request, env)) {
+          return json(401, { ok: false, error: "unauthorized" });
+        }
+        const topicId = url.searchParams.get("topicId")?.trim();
+        if (!topicId) {
+          return json(400, { ok: false, error: "missing_topicId" });
+        }
+        return json(200, { ok: true, ...(await forgetPostedTopic(env, topicId)) });
       }
 
       if (request.method === "GET" && url.pathname === "/status") {

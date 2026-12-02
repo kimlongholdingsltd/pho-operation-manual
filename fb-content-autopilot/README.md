@@ -12,8 +12,8 @@ Cloudflare Worker chạy **mỗi ngày 1 lần lúc 00:30 UTC (07:30 giờ Việ
    dòng cuối là 4–5 hashtag chuẩn ngành. Bài chính **không chèn link**; link chỉ nằm
    ở bình luận đầu tiên.
 3. Đăng **ảnh + caption** lên Fanpage qua Graph API `POST /{page-id}/photos`.
-4. Tự **bình luận** dưới bài link Landing Page bán Cẩm nang + file Excel
-   ("…do Phở Kim đúc kết thực chiến…").
+4. Tự **bình luận** dưới bài link Landing Page bán Cẩm nang + file Excel, kèm
+   Messenger Fanpage và Zalo/Hotline `0938.983.385`.
 5. Lưu lịch sử vào Cloudflare KV.
 
 Có thêm HTTP endpoint để chạy tay và kiểm tra, không cần chờ Cron.
@@ -128,6 +128,17 @@ Xem tiến độ 30 chủ đề và 10 bài gần nhất:
 
 ```bash
 curl "$WORKER_URL/status" \
+  -H "Authorization: Bearer $ADMIN_TRIGGER_SECRET"
+```
+
+Đăng lại **đúng một chủ đề** sau khi đã xoá bài cũ trên Fanpage (không chờ hết
+vòng 30 bài). Bước 1 bỏ chủ đề khỏi danh sách đã đăng, bước 2 đăng lại:
+
+```bash
+curl -X POST "$WORKER_URL/admin/forget-topic?topicId=bao-quan-thit-chin-48h" \
+  -H "Authorization: Bearer $ADMIN_TRIGGER_SECRET"
+
+curl -X POST "$WORKER_URL/trigger?topicId=bao-quan-thit-chin-48h" \
   -H "Authorization: Bearer $ADMIN_TRIGGER_SECRET"
 ```
 

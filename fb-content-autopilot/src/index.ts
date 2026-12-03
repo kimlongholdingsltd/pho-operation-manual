@@ -9,7 +9,8 @@
  *      câu hỏi tương tác và dòng hashtag cuối bài.
  *      KHÔNG chèn link website vào bài chính để Facebook không giảm reach.
  *   3. Đăng ảnh + caption lên Fanpage qua Graph API `/photos`.
- *   4. Tự bình luận dưới bài link Landing Page bán Cẩm nang + file Excel.
+ *   4. Tự bình luận dưới bài: hướng dẫn tải File Excel hòa vốn miễn phí tự động
+ *      và đăng ký tư vấn 1-1 theo khu vực trên Landing Page.
  *   5. Lưu lịch sử (`post_history`) và đánh dấu chủ đề đã đăng (`posted_topic_ids`).
  *
  * Không dùng thư viện ngoài: toàn bộ là Web API có sẵn trong Workers runtime.

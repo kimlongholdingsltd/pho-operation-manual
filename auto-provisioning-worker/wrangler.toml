@@ -13,7 +13,10 @@ workers_dev = true
 enabled = true
 
 # ---------------------------------------------------------------------------
-# KV lưu đơn hàng chờ thanh toán (key: order:CNPHOxxxx, TTL 7 ngày).
+# KV dùng chung:
+#   - order:CNPHOxxxx — đơn hàng chờ thanh toán (TTL 7 ngày).
+#   - lead:<createdAt>:<uuid> — đăng ký Excel miễn phí + tư vấn theo khu vực
+#     từ POST /api/leads (TTL 1 năm).
 # ID bên dưới thuộc namespace ORDERS_KV của tài khoản Cloudflare đang dùng.
 # Khi tạo namespace ở tài khoản khác, chạy:
 #   npx wrangler kv namespace create ORDERS_KV

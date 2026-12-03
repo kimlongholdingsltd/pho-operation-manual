@@ -1,20 +1,26 @@
-# Landing Page Bán Hàng — Cẩm Nang Mở & Vận Hành Quán Phở (v1.5.0)
+# Landing Page Bán Hàng — Cẩm Nang Mở & Vận Hành Quán Phở (v1.6.0)
 
 **URL công khai (đã deploy):** <https://cam-nang-quan-pho.pages.dev>
 
-## Cập nhật v1.5.0 — Phễu bán hàng 3 tầng
+## Cập nhật v1.6.0 — Nhận file Excel & đăng ký tư vấn tự động
 
-- **Tầng 1 · Lead magnet 0đ:** nút “🎁 Nhận miễn phí File Excel Tính Hòa Vốn (Bản rút gọn)”
-  ngay Hero; mở hộp thoại hướng dẫn nhận file qua Zalo `0938.983.385`, kèm tin nhắn mẫu
-  copy được và nút mở thẳng `https://zalo.me/0938983385`.
+- **Tầng 1 · Lead magnet 0đ tải ngay:** nút “🎁 Nhận miễn phí File Excel Tính Hòa Vốn
+  (Bản rút gọn)” mở form 3 trường **Họ tên · Số điện thoại/Zalo · Tỉnh/Thành phố**.
+  Bấm “Nhận file ngay” → gửi đăng ký về `POST /api/leads` → hiện ngay nút tải
+  `/downloads/bang-tinh-hoa-von-pho-kim-rut-gon.xlsx`, kèm lời mời kết nối Zalo
+  `0938.983.385`. Không còn phải chờ đội ngũ gửi file tay.
+- **Tầng 3 · Đăng ký tư vấn theo vùng:** section neo `#dang-ky-tu-van` có form
+  **Họ tên · Số điện thoại/Zalo · Địa chỉ/Tỉnh thành · Nhu cầu tư vấn**. Dữ liệu gửi về
+  `POST /api/leads` để phân bổ nhân sự phụ trách khu vực; sau khi gửi hiện xác nhận
+  “Đã ghi nhận thông tin. Phụ trách khu vực của Phở Kim sẽ liên hệ lại qua Zalo/SĐT
+  trong giờ hành chính.”
 - **Tầng 2 · Sản phẩm cốt lõi 499.000đ:** hộp thoại đặt mua hiển thị **thông tin nhận tiền
   đầy đủ** (ngân hàng, số tài khoản, chủ tài khoản, số tiền, nội dung mẫu) + nút
   “Sao chép số tài khoản” chạy trên cả di động và máy tính. Sau khi tạo đơn, bảng thông tin
   động thay thế và có thêm nút sao chép nội dung chuyển khoản.
-- **Tầng 3 · Dịch vụ 1-1:** section “Tư vấn Thẩm định Mặt bằng, Rà soát Thất thoát &
-  Setup Vận hành Quán Phở 1-1” với CTA đặt lịch qua Zalo `0938.983.385`.
-- **Liên hệ nhanh:** cụm FAB cố định góc dưới bên phải gồm Chat Zalo, Gọi Hotline,
-  Messenger. Trên màn hình ≤ 560px, cụm nút thu về icon tròn để không che nội dung.
+- **Liên hệ nhanh:** cụm FAB cố định góc dưới bên phải gồm **Đăng ký tư vấn** (cuộn mượt
+  tới `#dang-ky-tu-van`), **Chat Zalo** và **Messenger**. Đã bỏ nút gọi điện trực tiếp.
+  Trên màn hình ≤ 560px, cụm nút thu về icon tròn để không che nội dung.
 - **Pháp lý:** 3 link footer mở modal đầy đủ: Chính sách bảo mật, Điều khoản sử dụng,
   Chính sách hoàn tiền & hỗ trợ. Hỗ trợ deep-link trực tiếp (`#legal-privacy`,
   `#legal-terms`, `#legal-refund`, `#checkout-modal`).
@@ -39,6 +45,8 @@ không cần đăng nhập OTP.
 ```
 landing-page/
 ├── index.html            # toàn bộ giao diện + CSS + JS nằm gọn trong 1 file
+├── downloads/            # file Excel mẫu khách tải trực tiếp sau khi để lại thông tin
+│   └── bang-tinh-hoa-von-pho-kim-rut-gon.xlsx
 ├── assets/               # ảnh gốc chất lượng cao (giữ làm nguồn, không serve trực tiếp)
 │   └── optimized/        # WebP nhiều kích thước + JPEG fallback dùng trên trang
 └── README.md             # hướng dẫn này
@@ -145,6 +153,53 @@ Response `201`:
 Lỗi thường gặp: `400 invalid_email`, `400 invalid_phone`, `500 bank_not_configured`,
 `500 orders_kv_not_configured`.
 
+### 3.1. API nhận đăng ký (Excel miễn phí + tư vấn theo khu vực)
+
+**Endpoint:** `POST https://pho-auto-provisioning.kimlongholdings-ltd.workers.dev/api/leads`
+
+Cùng Worker `auto-provisioning-worker`, dùng chung `ORDERS_KV` (key `lead:*`, TTL 1 năm).
+
+Tầng 1 — khách tải file Excel miễn phí:
+
+```json
+{ "type": "excel", "fullName": "Nguyễn Văn A", "phone": "0912345678", "province": "TP.HCM — Quận 7" }
+```
+
+Tầng 3 — khách đăng ký tư vấn theo vùng:
+
+```json
+{
+  "type": "consult",
+  "fullName": "Nguyễn Văn A",
+  "phone": "0912345678",
+  "province": "12 Nguyễn Trãi, Q.5, TP.HCM",
+  "need": "tham-dinh-mat-bang"
+}
+```
+
+`need` nhận một trong các slug trên form: `tham-dinh-mat-bang`, `ra-soat-that-thoat`,
+`setup-van-hanh`, `dong-hanh-1-1`, `khac`.
+
+Response `200`:
+
+```json
+{ "status": "ok", "leadId": "…UUID…", "message": "Đã ghi nhận thông tin đăng ký." }
+```
+
+- Họ tên 2–80 ký tự; SĐT Việt Nam 10 số (chấp nhận `+84`, khoảng trắng, dấu chấm);
+  Tỉnh/Thành 2–120 ký tự.
+- Lỗi: `400 invalid_type` / `invalid_full_name` / `invalid_phone` / `invalid_province`,
+  `413 body_too_large`, `500 leads_kv_not_configured`.
+- Nếu cấu hình `LEAD_WEBHOOK_URL`, Worker POST JSON lead sang webhook đó chạy nền; lỗi
+  webhook chỉ ghi log, không chặn khách tải file.
+- Xem lead đã lưu:
+
+```bash
+cd auto-provisioning-worker
+npx wrangler kv key list --binding ORDERS_KV --prefix "lead:"
+npx wrangler kv key get --binding ORDERS_KV "lead:<createdAt>:<uuid>"
+```
+
 ---
 
 ## 4. Các placeholder còn lại trong `index.html`
@@ -193,7 +248,8 @@ Các bước dưới đây dùng khi cần tạo lại dự án hoặc deploy t�
 ### Cách 2 — Upload thủ công (nhanh, không cần Git)
 
 1. **Workers & Pages → Create → Pages → Upload assets**.
-2. Chọn thư mục `landing-page/` trên máy (chỉ cần đúng `index.html`).
+2. Chọn thư mục `landing-page/` trên máy — cần cả `index.html`, thư mục `assets/`
+   và thư mục `downloads/` (chứa file Excel khách tải về).
 3. Đặt tên dự án (dùng đúng `cam-nang-quan-pho` nếu muốn giữ URL hiện tại), nhấn
    **Deploy**. Xong — link công khai dạng `https://cam-nang-quan-pho.pages.dev`.
 
@@ -225,13 +281,19 @@ theo hướng dẫn của Cloudflare. Khi có domain mới, nhớ bổ sung doma
    → hiện “Đã sao chép ✓”; dán thử vào ghi chú để xác nhận đúng nội dung.
 8. Quét QR bằng app ngân hàng → số tiền và nội dung được điền sẵn đúng.
 9. Chuyển khoản thử 499.000đ đúng nội dung → nhận email hướng dẫn trong 1–2 phút.
-10. Bấm nút “🎁 Nhận miễn phí File Excel Tính Hòa Vốn” → modal mở, nút Zalo mở đúng
-    `https://zalo.me/0938983385`, nút sao chép tin nhắn mẫu hoạt động.
-11. Bấm 3 link footer → mở đúng modal Chính sách bảo mật / Điều khoản sử dụng /
+10. Bấm nút “🎁 Nhận miễn phí File Excel Tính Hòa Vốn” → modal mở form 3 trường;
+    nhập sai họ tên/SĐT/tỉnh → hiện lỗi đúng trường; nhập đúng → nút tải
+    `/downloads/bang-tinh-hoa-von-pho-kim-rut-gon.xlsx` hiện ngay, file mở được bằng
+    Excel/Google Sheets, kèm lời mời Zalo `0938.983.385`.
+11. Cuộn tới `#dang-ky-tu-van`, gửi form tư vấn (đủ 4 trường + chọn nhu cầu) → hiện đúng
+    thông báo “Đã ghi nhận thông tin. Phụ trách khu vực của Phở Kim sẽ liên hệ lại qua
+    Zalo/SĐT trong giờ hành chính.”
+12. Bấm 3 link footer → mở đúng modal Chính sách bảo mật / Điều khoản sử dụng /
     Chính sách hoàn tiền & hỗ trợ, nội dung cuộn được trên điện thoại.
-12. Kiểm tra cụm FAB: Chat Zalo, Gọi Hotline (`tel:0938983385`), Messenger
-    (`https://m.me/1402352619636386`); trên màn hình hẹp chỉ hiện icon tròn.
-13. Mở https://cam-nang-quan-pho.pages.dev bằng cửa sổ ẩn danh — xác nhận trang
+13. Kiểm tra cụm FAB: **Đăng ký tư vấn** (cuộn mượt tới `#dang-ky-tu-van`), Chat Zalo,
+    Messenger (`https://m.me/1402352619636386`); không còn nút `tel:`; trên màn hình hẹp
+    chỉ hiện icon tròn.
+14. Mở https://cam-nang-quan-pho.pages.dev bằng cửa sổ ẩn danh — xác nhận trang
     vào thẳng và đang chạy đúng bản mới nhất.
 
 ---

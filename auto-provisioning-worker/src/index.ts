@@ -29,6 +29,13 @@ interface Env {
   /** KV lưu đơn hàng chờ thanh toán, key `order:CNPHOxxxx`, TTL 7 ngày. */
   ORDERS_KV: KVNamespace;
 
+  /**
+   * Webhook tùy chọn nhận dữ liệu đăng ký (Form Excel miễn phí + Form tư vấn).
+   * Nếu khai báo, Worker POST JSON sang URL này sau khi đã lưu KV. Lỗi webhook
+   * được ghi log nhưng không làm hỏng trải nghiệm tải file của khách.
+   */
+  LEAD_WEBHOOK_URL?: string;
+
   /** Mã ngân hàng chuẩn VietQR (MB, VCB, TCB, ACB...). */
   BANK_CODE?: string;
   /** Số tài khoản nhận tiền. */
@@ -99,14 +106,36 @@ interface OrderRecord {
   completedAt?: string;
 }
 
+/** Hai luồng đăng ký trên Landing Page: tải Excel miễn phí và đặt lịch tư vấn. */
+type LeadType = 'excel' | 'consult';
+
+interface LeadRecord {
+  id: string;
+  type: LeadType;
+  fullName: string;
+  phone: string;
+  /** Tỉnh/Thành phố hoặc địa chỉ khu vực mở quán — dùng để phân bổ nhân sự. */
+  province: string;
+  /** Địa chỉ chi tiết (tùy chọn, form tư vấn có thể gửi kèm). */
+  address?: string;
+  /** Nhu cầu tư vấn (tùy chọn) — giá trị slug từ ô chọn trên Landing Page. */
+  need?: string;
+  source: 'landing-page';
+  createdAt: string;
+}
+
 const WEBHOOK_PATH = '/webhook/sepay';
 const ORDERS_API_PATH = '/api/orders';
+const LEADS_API_PATH = '/api/leads';
 const ADMIN_PATH = '/admin';
 const ADMIN_PROVISION_PATH = '/admin/provision';
 const DEFAULT_MIN_AMOUNT = 499_000;
 const DEFAULT_ORDER_AMOUNT = 499_000;
 const ORDER_KEY_PREFIX = 'order:';
 const ORDER_PREFIX = 'CNPHO';
+/** Lead giữ 1 năm để đội ngũ còn đối chiếu, chốt lịch tư vấn về sau. */
+const LEAD_KEY_PREFIX = 'lead:';
+const LEAD_TTL_SECONDS = 365 * 24 * 60 * 60;
 /** Mã đơn: CNPHO + 4 ký tự số/chữ in hoa. */
 const ORDER_CODE_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const ORDER_CODE_SUFFIX_LENGTH = 4;
@@ -182,9 +211,11 @@ function allowedCorsOrigin(request: Request): string | null {
 
 function corsHeaders(origin: string): Record<string, string> {
   return {
+    // Trả đúng Origin thay vì `*` để tương thích cả Safari iOS khi preflight.
     'access-control-allow-origin': origin,
     'access-control-allow-methods': 'POST, OPTIONS',
-    'access-control-allow-headers': 'content-type',
+    'access-control-allow-headers': 'Content-Type',
+    'access-control-expose-headers': 'Content-Type',
     'access-control-max-age': '86400',
     vary: 'Origin',
   };
@@ -1385,6 +1416,182 @@ async function handleCreateOrder(request: Request, env: Env): Promise<Response> 
 }
 
 // ---------------------------------------------------------------------------
+// API nhận đăng ký từ Landing Page (Excel miễn phí + tư vấn theo khu vực)
+// ---------------------------------------------------------------------------
+
+const MAX_LEAD_BODY_BYTES = 8_192;
+
+/** Chuẩn hóa họ tên: gộp khoảng trắng, chặn ký tự điều khiển, 2–80 ký tự. */
+function normalizeFullName(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const name = raw.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().replace(/\s+/g, ' ');
+  if (name.length < 2 || name.length > 80) return null;
+  if (!/^[\p{L}\p{M} .'-]+$/u.test(name)) return null;
+  return name;
+}
+
+/** Chuẩn hóa tỉnh/thành hoặc địa chỉ khu vực: 2–120 ký tự, không xuống dòng. */
+function normalizeRegion(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const value = raw.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().replace(/\s+/g, ' ');
+  if (value.length < 2 || value.length > 120) return null;
+  return value;
+}
+
+/** Ghi chú tự do (địa chỉ chi tiết, nhu cầu): tối đa 200 ký tự, có thể bỏ trống. */
+function normalizeOptionalText(raw: unknown, maxLength: number): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const value = raw.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().replace(/\s+/g, ' ');
+  if (!value) return undefined;
+  return value.slice(0, maxLength);
+}
+
+async function readLeadBody(request: Request): Promise<Record<string, unknown>> {
+  const declared = Number(request.headers.get('content-length') ?? 0);
+  if (Number.isFinite(declared) && declared > MAX_LEAD_BODY_BYTES) {
+    throw new Error('body_too_large');
+  }
+  const text = await request.text();
+  if (text.length > MAX_LEAD_BODY_BYTES) throw new Error('body_too_large');
+  const parsed = JSON.parse(text) as unknown;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('invalid_body');
+  }
+  return parsed as Record<string, unknown>;
+}
+
+/** POST webhook tùy chọn, có timeout; lỗi chỉ ghi log để không chặn khách tải file. */
+async function forwardLeadWebhook(env: Env, record: LeadRecord): Promise<void> {
+  const url = env.LEAD_WEBHOOK_URL?.trim();
+  if (!url) return;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8_000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(record),
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      const detail = (await res.text().catch(() => '')).slice(0, 200);
+      console.error('lead_webhook_failed', res.status, detail);
+    }
+  } catch (error) {
+    console.error('lead_webhook_error', error instanceof Error ? error.message : error);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function handleCreateLead(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
+  let body: Record<string, unknown>;
+  try {
+    body = await readLeadBody(request);
+  } catch (error) {
+    const tooLarge = error instanceof Error && error.message === 'body_too_large';
+    return json(
+      {
+        status: tooLarge ? 'body_too_large' : 'invalid_json',
+        message: tooLarge
+          ? 'Dữ liệu gửi lên quá lớn.'
+          : 'Body phải là JSON hợp lệ dạng { "type", "fullName", "phone", "province" }.',
+      },
+      tooLarge ? 413 : 400,
+    );
+  }
+
+  const type = body.type === 'excel' || body.type === 'consult' ? body.type : null;
+  if (!type) {
+    return json(
+      { status: 'invalid_type', message: 'Loại đăng ký phải là "excel" hoặc "consult".' },
+      400,
+    );
+  }
+
+  const fullName = normalizeFullName(body.fullName);
+  if (!fullName) {
+    return json(
+      { status: 'invalid_full_name', message: 'Họ tên không hợp lệ. Vui lòng nhập từ 2–80 ký tự.' },
+      400,
+    );
+  }
+
+  const phone = normalizePhone(body.phone);
+  if (!phone) {
+    return json(
+      {
+        status: 'invalid_phone',
+        message: 'Số điện thoại không hợp lệ. Vui lòng nhập 10 số, ví dụ: 0912345678.',
+      },
+      400,
+    );
+  }
+
+  const province = normalizeRegion(body.province);
+  if (!province) {
+    return json(
+      {
+        status: 'invalid_province',
+        message: 'Vui lòng nhập Tỉnh/Thành phố hoặc khu vực mở quán.',
+      },
+      400,
+    );
+  }
+
+  const address = normalizeOptionalText(body.address, 200);
+  const need = normalizeOptionalText(body.need, 160);
+
+  const kv = env.ORDERS_KV;
+  if (!kv) {
+    console.error('leads_kv_missing');
+    return json(
+      {
+        status: 'leads_kv_not_configured',
+        message: 'Hệ thống chưa cấu hình kho đăng ký. Vui lòng liên hệ Zalo 0938983385.',
+      },
+      500,
+    );
+  }
+
+  const id = crypto.randomUUID();
+  const createdAt = new Date().toISOString();
+  const record: LeadRecord = {
+    id,
+    type,
+    fullName,
+    phone,
+    province,
+    ...(address ? { address } : {}),
+    ...(need ? { need } : {}),
+    source: 'landing-page',
+    createdAt,
+  };
+
+  await kv.put(`${LEAD_KEY_PREFIX}${createdAt}:${id}`, JSON.stringify(record), {
+    expirationTtl: LEAD_TTL_SECONDS,
+  });
+
+  // Webhook và các tích hợp bên ngoài chạy nền — khách nhận file ngay, không chờ.
+  ctx.waitUntil(forwardLeadWebhook(env, record));
+
+  console.log('lead_created', { id, type, province });
+  return json(
+    {
+      status: 'ok',
+      leadId: id,
+      message: 'Đã ghi nhận thông tin đăng ký.',
+    },
+    200,
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Webhook handler
 // ---------------------------------------------------------------------------
 
@@ -1549,17 +1756,19 @@ async function handleSePayWebhook(request: Request, env: Env): Promise<Response>
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
-    // CORS preflight cho API tạo đơn từ Landing Page.
+    try {
+      // CORS preflight cho các API từ Landing Page. Trả 200 (không phải 204) để
+    // Safari iOS xử lý ổn định; header vẫn đầy đủ cho cả /api/orders và /api/leads.
     if (request.method === 'OPTIONS') {
       const origin = allowedCorsOrigin(request);
       if (!origin) {
         return json({ status: 'cors_forbidden', message: 'Origin không được phép' }, 403);
       }
-      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+      return new Response(null, { status: 200, headers: corsHeaders(origin) });
     }
 
     if (path === ADMIN_PATH) {
@@ -1588,6 +1797,35 @@ export default {
         return htmlResponse(
           renderAdminPage({ error: 'Lỗi hệ thống khi kích hoạt. Xem log Worker để biết chi tiết.' }),
           500,
+        );
+      }
+    }
+
+    if (path === LEADS_API_PATH) {
+      if (request.method !== 'POST') {
+        return withCors(
+          request,
+          json(
+            { status: 'method_not_allowed', message: 'Đăng ký chỉ chấp nhận POST' },
+            405,
+            { Allow: 'POST' },
+          ),
+        );
+      }
+      try {
+        return withCors(request, await handleCreateLead(request, env, ctx));
+      } catch (error) {
+        console.error('create_lead_failed', error);
+        return withCors(
+          request,
+          json(
+            {
+              status: 'error',
+              message:
+                'Không ghi nhận được thông tin. Vui lòng thử lại hoặc liên hệ Zalo 0938983385.',
+            },
+            500,
+          ),
         );
       }
     }
@@ -1622,25 +1860,47 @@ export default {
     }
 
     if (path !== WEBHOOK_PATH) {
-      return json({ status: 'not_found' }, 404);
+      // Gắn CORS cả với 404: Safari iOS sẽ báo "Load failed" nếu response lỗi
+      // thiếu Access-Control-Allow-Origin, che mất nguyên nhân thật.
+      return withCors(request, json({ status: 'not_found' }, 404));
     }
 
     if (request.method !== 'POST') {
-      return json({ status: 'method_not_allowed', message: 'Chỉ chấp nhận POST' }, 405, {
-        Allow: 'POST',
-      });
+      return withCors(
+        request,
+        json({ status: 'method_not_allowed', message: 'Chỉ chấp nhận POST' }, 405, {
+          Allow: 'POST',
+        }),
+      );
     }
 
-    try {
-      return await handleSePayWebhook(request, env);
+      try {
+        return await handleSePayWebhook(request, env);
+      } catch (error) {
+        console.error('webhook_processing_failed', error);
+        return withCors(
+          request,
+          json(
+            {
+              status: 'error',
+              message: 'Không xử lý được giao dịch. SePay sẽ thử lại theo cấu hình.',
+            },
+            500,
+          ),
+        );
+      }
     } catch (error) {
-      console.error('webhook_processing_failed', error);
-      return json(
-        {
-          status: 'error',
-          message: 'Không xử lý được giao dịch. SePay sẽ thử lại theo cấu hình.',
-        },
-        500,
+      // Lưới an toàn cuối cùng: mọi lỗi bất ngờ vẫn trả CORS để Safari đọc được lỗi.
+      console.error('unhandled_request_error', error);
+      return withCors(
+        request,
+        json(
+          {
+            status: 'error',
+            message: 'Lỗi hệ thống. Vui lòng thử lại hoặc liên hệ Zalo 0938983385.',
+          },
+          500,
+        ),
       );
     }
   },

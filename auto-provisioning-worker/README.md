@@ -18,6 +18,14 @@ Thông tin ngân hàng (`BANK_CODE`, `BANK_ACCOUNT_NO`, `BANK_ACCOUNT_NAME`,
 `ORDER_AMOUNT`) nằm trong **biến môi trường**, không hard-code trong code hay
 Landing Page — đổi từ tài khoản cá nhân sang tài khoản công ty chỉ cần sửa biến.
 
+Worker còn nhận **đăng ký từ Landing Page** qua `POST /api/leads`:
+- Tầng 1 — khách để lại Họ tên + SĐT/Zalo + Tỉnh/Thành để **tải File Excel hòa vốn
+  miễn phí ngay**.
+- Tầng 3 — khách **đăng ký tư vấn theo khu vực** kèm địa chỉ và nhu cầu tư vấn.
+
+Lead lưu vào `ORDERS_KV` (key `lead:*`, TTL 1 năm) và có thể chuyển tiếp sang
+`LEAD_WEBHOOK_URL` (tùy chọn) để đẩy về Google Sheets/CRM.
+
 Worker độc lập hoàn toàn với `docs/` và `landing-page/`, không dùng thư viện runtime ngoài.
 
 ---
@@ -274,6 +282,9 @@ npx wrangler secret put ADMIN_EMAIL
 # npx wrangler secret put BANK_ACCOUNT_NAME
 # npx wrangler secret put ORDER_AMOUNT
 
+# Tùy chọn: đẩy lead đăng ký sang Google Sheets / Make / CRM
+# npx wrangler secret put LEAD_WEBHOOK_URL
+
 npm run deploy
 ```
 
@@ -288,6 +299,7 @@ Các endpoint:
 | Endpoint | Dùng cho |
 |---|---|
 | `POST /api/orders` | Landing Page tạo đơn + lấy QR động |
+| `POST /api/leads` | Landing Page gửi đăng ký Excel miễn phí / tư vấn theo khu vực |
 | `POST /webhook/sepay` | SePay gọi khi có biến động số dư |
 | `GET /admin` | Chủ quán kích hoạt tay |
 | `POST /admin/provision` | Xử lý form kích hoạt tay |
@@ -500,6 +512,66 @@ Ví dụ response tự động:
 }
 ```
 
+### 9.3. `POST /api/leads`
+
+Nhận đăng ký từ 2 form trên Landing Page. Dùng chung `ORDERS_KV`, key
+`lead:<createdAt>:<uuid>`, TTL **1 năm**. Nếu khai báo `LEAD_WEBHOOK_URL`, Worker
+POST nguyên bản ghi JSON sang webhook đó chạy nền (`ctx.waitUntil`).
+
+**Tải File Excel miễn phí (Tầng 1):**
+
+```http
+POST /api/leads
+Content-Type: application/json
+
+{ "type": "excel", "fullName": "Nguyễn Văn A", "phone": "0912345678", "province": "TP.HCM — Quận 7" }
+```
+
+**Đăng ký tư vấn theo khu vực (Tầng 3):**
+
+```http
+POST /api/leads
+Content-Type: application/json
+
+{
+  "type": "consult",
+  "fullName": "Nguyễn Văn A",
+  "phone": "0912345678",
+  "province": "12 Nguyễn Trãi, Q.5, TP.HCM",
+  "need": "tham-dinh-mat-bang"
+}
+```
+
+`need` là slug từ ô chọn: `tham-dinh-mat-bang`, `ra-soat-that-thoat`, `setup-van-hanh`,
+`dong-hanh-1-1`, `khac`.
+
+Response `200`:
+
+```json
+{ "status": "ok", "leadId": "…UUID…", "message": "Đã ghi nhận thông tin đăng ký." }
+```
+
+| HTTP | `status` | Ý nghĩa |
+|---|---|---|
+| 200 | `ok` | Đã lưu lead vào KV |
+| 400 | `invalid_type` | `type` không phải `excel` / `consult` |
+| 400 | `invalid_full_name` | Họ tên ngoài 2–80 ký tự |
+| 400 | `invalid_phone` | SĐT không phải 10 số bắt đầu bằng 0 |
+| 400 | `invalid_province` | Thiếu Tỉnh/Thành hoặc địa chỉ |
+| 400 | `invalid_json` | Body không phải JSON hợp lệ |
+| 413 | `body_too_large` | Body vượt 8 KB |
+| 500 | `leads_kv_not_configured` | Thiếu binding `ORDERS_KV` |
+
+Xem lead đã lưu:
+
+```bash
+npx wrangler kv key list --binding ORDERS_KV --prefix "lead:"
+npx wrangler kv key get --binding ORDERS_KV "lead:<createdAt>:<uuid>"
+```
+
+> `LEAD_WEBHOOK_URL` là tùy chọn: đặt bằng `[vars]` hoặc `npx wrangler secret put
+> LEAD_WEBHOOK_URL`. Lỗi webhook được ghi log, **không** làm khách mất file tải.
+
 ---
 
 ## 10. Xử lý sự cố
@@ -571,6 +643,12 @@ npm run tail
   - [ ] Gửi lại cùng webhook → trả `already_completed`, không gửi email lần hai.
   - [ ] Chuyển khoản sai nội dung → `manual_review_needed`, admin nhận cảnh báo.
 - [ ] Landing Page đang gọi đúng `https://pho-auto-provisioning.kimlongholdings-ltd.workers.dev/api/orders`.
+- [ ] `POST /api/leads` trả `200` cho cả `type=excel` và `type=consult`; lead nằm trong
+      `ORDERS_KV` với key `lead:*`.
+- [ ] Landing Page tải được `downloads/bang-tinh-hoa-von-pho-kim-rut-gon.xlsx` ngay sau
+      khi submit form Excel miễn phí.
+- [ ] Form `#dang-ky-tu-van` hiện đúng thông báo xác nhận sau khi gửi.
+- [ ] (Tùy chọn) Đã đặt `LEAD_WEBHOOK_URL` và webhook nhận đúng JSON lead.
 
 ---
 

@@ -12,8 +12,10 @@ Cloudflare Worker chạy **mỗi ngày 1 lần lúc 00:30 UTC (07:30 giờ Việ
    dòng cuối là 4–5 hashtag chuẩn ngành. Bài chính **không chèn link**; link chỉ nằm
    ở bình luận đầu tiên.
 3. Đăng **ảnh + caption** lên Fanpage qua Graph API `POST /{page-id}/photos`.
-4. Tự **bình luận** dưới bài link Landing Page bán Cẩm nang + file Excel, kèm
-   Messenger Fanpage và Zalo/Hotline `0938.983.385`.
+4. Tự **bình luận** dưới bài để điều hướng khách về Landing Page theo 2 luồng tự động:
+   tải **File Excel Tính Hòa Vốn miễn phí** (nhận file ngay) và **đăng ký tư vấn 1-1
+   theo khu vực** (neo `#dang-ky-tu-van`). Bình luận không dùng lời kêu gọi gọi điện
+   hay Hotline.
 5. Lưu lịch sử vào Cloudflare KV.
 
 Có thêm HTTP endpoint để chạy tay và kiểm tra, không cần chờ Cron.
@@ -201,6 +203,8 @@ npx wrangler kv key delete posted_topic_ids --binding FB_POSTS_KV
 ## 9. Ghi chú thiết kế
 
 - **Link chỉ nằm ở bình luận đầu tiên**, không nằm trong caption — giữ reach tự nhiên.
+  Bình luận trỏ thẳng tới 2 luồng tự động trên Landing Page: tải File Excel miễn phí và
+  đăng ký tư vấn theo khu vực (`#dang-ky-tu-van`), không kêu gọi gọi điện.
 - **Ảnh dùng file `.jpg`** trong `https://cam-nang-quan-pho.pages.dev/assets/optimized/`
   (`anh-1-hero-1200.jpg`, `anh-2-cogs-1200.jpg`, `anh-3-ipad-1200.jpg`,
   `anh-4-lo-trinh-1400.jpg`). Graph API không nhận WebP và cần URL tải trực tiếp.

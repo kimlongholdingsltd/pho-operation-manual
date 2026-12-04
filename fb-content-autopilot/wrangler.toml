@@ -40,3 +40,9 @@ LANDING_PAGE_URL = "https://cam-nang-quan-pho.pages.dev"
 # Model Gemini dùng để viết bài. Đổi model chỉ cần sửa biến này.
 # gemini-3.5-flash-lite: bản Flash Lite ổn định, đủ dài cho bài 180–250 từ.
 GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+# ---------------------------------------------------------------------------
+# Cloudflare Workers AI: tự động sinh ảnh minh họa độc bản cho từng bài đăng.
+# ---------------------------------------------------------------------------
+[ai]
+binding = "AI"

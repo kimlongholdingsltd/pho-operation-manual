@@ -26,6 +26,8 @@ import { TOPICS, type Topic } from "./topics";
 export interface Env {
   /** KV: `posted_topic_ids` (danh sách ID đã đăng) + `post_history` (lịch sử bài). */
   FB_POSTS_KV: KVNamespace;
+  /** Cloudflare Workers AI binding để tự vẽ ảnh minh họa cho bài đăng. */
+  AI?: { run: (model: string, input: Record<string, unknown>) => Promise<{ image?: string } | Uint8Array | ArrayBuffer | ReadableStream> };
 
   /** Landing Page bán Cẩm nang — dùng cho link tự bình luận. */
   LANDING_PAGE_URL: string;
@@ -163,7 +165,7 @@ export async function runAutoPost(
   console.log(`Gemini viết xong ${countWords(caption)} từ.`);
 
   const postedAt = new Date().toISOString();
-  const photo = await postPhoto(env, topic.imageUrl, caption);
+  const photo = await postPhotoWithAiFallback(env, topic, caption);
   const postId = photo.post_id ?? photo.id;
   if (!postId) {
     throw new Error("Facebook không trả về post_id sau khi đăng ảnh.");

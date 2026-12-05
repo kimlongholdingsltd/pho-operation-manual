@@ -306,4 +306,85 @@ export const TOPICS: Topic[] = [
       "Bảng nguyên liệu cần đủ trường: name, unit, qty_raw, price_per_unit, yield_factor, qty_net, cost. Kèm các bảng công thức, giá vốn, hòa vốn, ca làm và thất thoát. Dữ liệu có trường rõ ràng thì app mới tính đúng; ghi chú tay rải rác trong sổ là lý do mọi phần mềm nhập vào đều ra số sai.",
     imageUrl: IMAGES.spreadsheet,
   },
+
+  {
+    id: "tinh-diem-hoa-von-theo-ngay",
+    title: "Cách tính điểm hòa vốn theo ngày: Quán phở phải bán bao nhiêu tô mới không lỗ?",
+    chapter: "Chương 1: Mô hình tài chính & Điểm hòa vốn",
+    brief:
+      "Công thức quy đổi định phí tháng (mặt bằng, lương cứng, điện nước, khấu hao) chia cho 30 ngày, rồi chia cho lãi gộp trên mỗi tô (giá bán trừ COGS 35-42%). Ví dụ: định phí 3,6 triệu/ngày, bán 50k/tô, COGS 20k (lãi gộp 30k) thì điểm hòa vốn là 120 tô/ngày. Dưới ngưỡng này là ăn vào vốn lưu động.",
+    imageUrl: IMAGES.spreadsheet,
+  },
+  {
+    id: "quy-du-phong-van-hanh-3-thang",
+    title: "Đừng dồn 100% vốn vào sửa quán: Quy tắc giữ quỹ dự phòng vận hành 90 ngày",
+    chapter: "Chương 1: Mô hình tài chính & Điểm hòa vốn",
+    brief:
+      "Phân bổ vốn chuẩn khi mở quán thời kỳ thắt chặt: tối đa 60-65% cho thuê nhà, cọc và trang thiết bị; giữ lại 35-40% tiền mặt làm quỹ dự phòng bù lỗ 3 tháng đầu khi khách chưa ổn định. Quán đóng cửa sớm thường vì cạn tiền mặt thanh toán tiền thịt hàng ngày chứ không phải vì phở dở.",
+    imageUrl: IMAGES.roadmap,
+  },
+  {
+    id: "dam-phan-giam-gia-thue-mat-bang",
+    title: "Cách đàm phán giãn hoặc giảm tiền thuê mặt bằng mùa vắng khách bằng số liệu",
+    chapter: "Chương 2: Mặt bằng & Thiết lập quán",
+    brief:
+      "Giữ chi phí mặt bằng dưới 12-15% doanh thu mục tiêu. Khi thị trường trầm lắng, không xin giảm cảm tính mà trình bày bảng kê doanh thu 60 ngày gần nhất và đề xuất 3 phương án: giảm 15-20% trong 3-6 tháng, chuyển từ đóng 6 tháng sang đóng từng tháng, hoặc giãn thời gian cấn trừ tiền cọc.",
+    imageUrl: IMAGES.roadmap,
+  },
+  {
+    id: "kiem-soat-hao-hut-thit-bo-xuong",
+    title: "Chặn lỗ hổng 5-10% tiền thịt mỗi ngày: Quy trình cân đối soát 3 thời điểm",
+    chapter: "Chương 3: Quy trình vận hành & Kiểm soát chất lượng",
+    brief:
+      "Thịt bò là khoản chiếm tỷ trọng lớn nhất trong giá vốn. Bắt buộc cân ghi sổ 3 lần: (1) khi nhận hàng tươi từ nhà cung cấp, (2) sau khi lọc gân/luộc chín làm nguội (đối chiếu hệ số thu hồi yield factor chuẩn), và (3) cân thịt tồn cuối ca đối chiếu với số tô bán ra trên POS.",
+    imageUrl: IMAGES.cogs,
+  },
+  {
+    id: "toi-uu-chi-phi-nhien-lieu-ninh-xuong",
+    title: "Nồi phở điện hay bếp gas tiết kiệm hơn khi ninh xương 18-20 tiếng?",
+    chapter: "Chương 3: Quy trình vận hành & Kiểm soát chất lượng",
+    brief:
+      "So sánh chi phí năng lượng thực tế cho bộ 3 nồi (trần, nước dùng, ninh xương 100L): nồi điện có rơ-le tự ngắt duy trì chế độ ủ liu riu sau khi sôi giúp tiết kiệm 20-30% chi phí so với đun gas liên tục, đồng thời giảm thất thoát nhiệt và dễ kiểm soát định mức kWh từng ngày.",
+    imageUrl: IMAGES.cogs,
+  },
+  {
+    id: "dat-hang-ton-kho-theo-par-level",
+    title: "Đặt hàng nguyên liệu theo mức Par-level: Không để cuối ngày đổ bỏ bánh phở, rau thơm",
+    chapter: "Chương 3: Quy trình vận hành & Kiểm soát chất lượng",
+    brief:
+      "Tách định mức nhập hàng theo 2 nhóm ngày: thứ 2-thứ 5 (lượng khách nền) và thứ 6-Chủ nhật (tăng 20-30%). Bánh phở tươi và rau gia vị chỉ nhập đủ bán trong ngày với biên dự phòng tối đa 8-10%, tránh tâm lý nhập dư gây hỏng cuối ca làm đội COGS thêm 3-5%.",
+    imageUrl: IMAGES.cogs,
+  },
+  {
+    id: "tang-gia-tri-don-hang-bang-mon-them",
+    title: "Không tăng giá tô phở vẫn tăng lãi: Cách bán kèm quẩy, trứng chần, thịt thêm",
+    chapter: "Chương 5: Marketing, Định giá & Mở rộng",
+    brief:
+      "Khách hàng rất nhạy cảm nếu tăng giá tô phở cơ bản từ 45k lên 50k, nhưng sẵn sàng gọi thêm quẩy (5-10k), trứng chần (8-10k) hoặc đĩa thịt thêm (25-35k). Các món phụ này có biên lãi gộp 60-70% và không tốn thêm mặt bằng hay nhân sự nấu.",
+    imageUrl: IMAGES.hero,
+  },
+  {
+    id: "tinh-gia-ban-tren-app-giao-do-an",
+    title: "Bẫy doanh thu ảo trên App giao đồ ăn: Công thức định giá để không lỗ phí sàn",
+    chapter: "Chương 5: Marketing, Định giá & Mở rộng",
+    brief:
+      "Chiết khấu sàn giao đồ ăn cộng phí marketing thường chiếm 22-28% giá trị đơn. Nếu giữ nguyên giá bán tại quán (COGS 40%), chủ quán chỉ còn lại 32% để trả lương, mặt bằng và bao bì mang đi. Phải tách menu riêng trên app với giá cao hơn 15-20% hoặc thiết kế combo độc quyền.",
+    imageUrl: IMAGES.spreadsheet,
+  },
+  {
+    id: "sap-xep-ca-gay-giam-quy-luong",
+    title: "Sắp xếp ca gãy theo khung giờ vàng để giữ quỹ lương dưới 18% doanh thu",
+    chapter: "Chương 4: Nhân sự & Đào tạo",
+    brief:
+      "Quán phở dồn 70-80% lượng khách vào khung 06:30-09:30 sáng và 11:30-13:30 trưa. Thay vì thuê toàn bộ nhân viên full-time ngồi rảnh buổi chiều, chỉ giữ 1-2 người nòng cốt trực bếp và bổ sung nhân sự bán thời gian (part-time) theo ca gãy 4 tiếng giờ cao điểm.",
+    imageUrl: IMAGES.hero,
+  },
+  {
+    id: "5-dau-hieu-quan-sap-mat-thanh-khoan",
+    title: "5 dấu hiệu cảnh báo sớm quán phở đang lỗ ngầm trước khi cạn sạch vốn",
+    chapter: "Chương 6: Chuẩn hóa dữ liệu & Quản trị rủi ro",
+    brief:
+      "Nhận diện sớm từ tháng thứ 2: (1) phải lấy tiền bán hàng hôm nay để trả nợ tiền thịt hôm qua, (2) COGS vượt quá 43% doanh thu, (3) khách quay lại lần 2 dưới 30%, (4) lượng hàng hủy cuối ngày vượt 5%, và (5) chủ quán tự làm mọi việc nhưng không trích lương cho chính mình.",
+    imageUrl: IMAGES.spreadsheet,
+  },
 ];

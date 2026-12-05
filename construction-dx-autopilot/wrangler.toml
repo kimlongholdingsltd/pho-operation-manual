@@ -1,0 +1,48 @@
+# Cloudflare Worker: construction-dx-autopilot
+# Tự động viết bài chuyên môn về mở & vận hành quán phở bằng Gemini,
+# đăng lên Facebook Fanpage kèm ảnh, tự bình luận link Landing Page và lưu lịch sử.
+#
+# Secrets KHÔNG khai báo ở đây — nạp bằng `npx wrangler secret put <TÊN>`:
+#   GEMINI_API_KEY · FB_PAGE_ID · FB_PAGE_ACCESS_TOKEN · ADMIN_TRIGGER_SECRET
+
+name = "construction-dx-autopilot"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+# Ghi log mỗi lần chạy Cron / gọi HTTP để tra cứu lỗi Gemini hoặc Facebook.
+[observability]
+enabled = true
+
+# ---------------------------------------------------------------------------
+# Chạy mỗi ngày 1 lần lúc 00:30 UTC = 07:30 sáng giờ Việt Nam (UTC+7).
+# ---------------------------------------------------------------------------
+[triggers]
+crons = ["30 0 * * *"]
+
+# ---------------------------------------------------------------------------
+# KV lưu lịch sử:
+#   posted_topic_ids — mảng ID chủ đề đã đăng (dùng để quay vòng đủ 30 bài).
+#   post_history     — mảng bài đã đăng gần đây (topicId, postId, postedAt...).
+#
+# ID dưới đây thuộc namespace FB_POSTS_KV của tài khoản Cloudflare đang dùng.
+# Khi tạo namespace ở tài khoản khác, chạy:
+#   npx wrangler kv namespace create FB_POSTS_KV
+# rồi thay id trả về vào bên dưới.
+# ---------------------------------------------------------------------------
+[[kv_namespaces]]
+binding = "FB_POSTS_KV"
+id = "ab3ef5eb94c64c238ae571665b915128"
+
+[vars]
+# Landing Page bán bộ Cẩm nang — dùng cho link tự bình luận dưới mỗi bài.
+LANDING_PAGE_URL = "https://www.facebook.com/1530714133449110"
+# Model Gemini dùng để viết bài. Đổi model chỉ cần sửa biến này.
+# gemini-3.5-flash-lite: bản Flash Lite ổn định, đủ dài cho bài 180–250 từ.
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+# ---------------------------------------------------------------------------
+# Cloudflare Workers AI: tự động sinh ảnh minh họa độc bản cho từng bài đăng.
+# ---------------------------------------------------------------------------
+[ai]
+binding = "AI"

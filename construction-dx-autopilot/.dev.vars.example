@@ -1,0 +1,19 @@
+# Sao chép file này thành `.dev.vars` để chạy `npm run dev` ở máy local.
+# TUYỆT ĐỐI không điền giá trị thật vào file này — file được commit lên git.
+# Giá trị thật chỉ đặt trong `.dev.vars` (đã nằm trong .gitignore).
+
+# API key Google AI Studio cho Gemini.
+GEMINI_API_KEY=thay_bang_gemini_api_key
+
+# ID Fanpage (chỉ dãy số) và Page Access Token dài hạn.
+FB_PAGE_ID=thay_bang_page_id
+FB_PAGE_ACCESS_TOKEN=thay_bang_page_access_token_dai_han
+
+# Chuỗi bí mật cho header Authorization: Bearer ... của /trigger và /status.
+# Sinh bằng: openssl rand -hex 32
+ADMIN_TRIGGER_SECRET=thay_bang_chuoi_bi_mat
+
+# LANDING_PAGE_URL và GEMINI_MODEL lấy từ [vars] trong wrangler.toml.
+# Có thể ghi đè tạm khi chạy local nếu cần:
+# LANDING_PAGE_URL=https://cam-nang-quan-pho.pages.dev
+# GEMINI_MODEL=gemini-3.5-flash-lite

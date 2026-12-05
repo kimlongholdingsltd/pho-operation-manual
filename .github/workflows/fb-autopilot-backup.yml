@@ -1,0 +1,11 @@
+name: Daily FB Autopilot Trigger
+on:
+  schedule:
+    - cron: "40 0 * * *"
+  workflow_dispatch:
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Worker
+        run: curl -f -s -X POST https://pho-fb-autopilot.kimlongholdings-ltd.workers.dev/trigger -H "Authorization: Bearer phokim2026"

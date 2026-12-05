@@ -349,4 +349,36 @@ export const TOPICS: Topic[] = [
       "Tòa nhà cho thuê sau 3-4 năm sẽ xuống cấp nếu chủ đầu tư rút sạch dòng tiền mà không tái đầu tư. Lập quỹ bảo trì định kỳ cho thang máy, máy bơm, hệ thống PCCC và sơn sửa làm mới phòng mỗi khi khách trả nhà để duy trì giá thuê tốt.",
     imageUrl: IMAGES.servicedApt,
   },
+  {
+    id: "tong-thau-nhieu-phan-mem-van-mu-du-lieu",
+    title: "Bẫy 'thừa phần mềm, thiếu hệ điều hành' của Tổng thầu xây dựng: Khi Primavera, BIM, MISA và Base không nói chuyện với nhau",
+    chapter: "Mảng 3: Chuyển đổi số & Lớp vận hành thông minh (MXOS)",
+    brief:
+      "Phân tích thực trạng nhiều tổng thầu chi tiền mua đủ ERP, Primavera P6, BIM, MISA, Base nhưng mỗi phòng ban giữ một ốc đảo dữ liệu riêng. Ban điều hành cuối tháng vẫn phải chờ nhân sự xuất Excel tổng hợp thủ công nên quyết định luôn đi sau công trường 2-3 tuần. Giải pháp không phải mua thêm phần mềm mới mà là xây dựng một lớp vận hành thông minh hợp nhất dữ liệu ra quyết định.",
+    imageUrl: IMAGES.pmo,
+  },
+  {
+    id: "lech-pha-tien-do-p6-va-dong-tien-ke-toan",
+    title: "Tại sao báo cáo tiến độ Primavera P6 luôn 'đẹp' nhưng dòng tiền dự án lại âm? Lỗ hổng đứt gãy giữa Kỹ thuật và Tài chính",
+    chapter: "Mảng 3: Chuyển đổi số & Lớp vận hành thông minh (MXOS)",
+    brief:
+      "Chỉ ra điểm mù chết người của tổng thầu: Phòng Kế hoạch - Kỹ thuật theo dõi tiến độ trên MS Project/Primavera P6 và khối lượng BIM, còn Phòng Kế toán ghi nhận chi phí - công nợ trên MISA/ERP theo hóa đơn về muộn. Khi hai luồng dữ liệu không nối với nhau theo thời gian thực, dự án dễ rơi vào cảnh làm càng nhanh lỗ càng sâu mà Ban giám đốc không phát hiện sớm.",
+    imageUrl: IMAGES.pmo,
+  },
+  {
+    id: "dung-mua-them-phan-mem-khi-chua-do-muc-san-sang-so",
+    title: "3 dấu hiệu cho thấy Tổng thầu đang số hóa sai cách: Mua công cụ theo phong trào trước khi đo mức độ sẵn sàng vận hành",
+    chapter: "Mảng 3: Chuyển đổi số & Lớp vận hành thông minh (MXOS)",
+    brief:
+      "Chia sẻ 3 sai lầm phổ biến khi doanh nghiệp xây dựng chuyển đổi số: (1) Số hóa từng bộ phận rời rạc thiếu chuẩn mã chi phí/công việc thống nhất, (2) Ép công trường nhập liệu trùng lặp lên 3-4 hệ thống gây phản ứng ngược, (3) Không đo lường điểm xuất phát trước khi đầu tư. Nhấn mạnh tầm quan trọng của việc tự chấm điểm mức độ sẵn sàng vận hành số trước khi mở rộng hệ thống.",
+    imageUrl: IMAGES.pmo,
+  },
+  {
+    id: "lop-van-hanh-thong-minh-mxos-cho-ban-dieu-hanh",
+    title: "Lớp vận hành thông minh cho Tổng thầu: Làm sao để Ban điều hành nhìn xuyên suốt 10 công trường trên một màn hình ra quyết định?",
+    chapter: "Mảng 3: Chuyển đổi số & Lớp vận hành thông minh (MXOS)",
+    brief:
+      "Giải thích tư duy kiến trúc lớp vận hành thông minh (như mô hình MXOS): giữ nguyên các công cụ chuyên môn mà kỹ sư và kế toán đang dùng quen (BIM, P6, Base, MISA, ERP), chỉ đặt một lớp kết nối phía trên để chuẩn hóa và tổng hợp 4 chỉ số sống còn (Tiến độ thực - Sản lượng nghiệm thu - Chi phí thực tế - Dòng tiền thu/chi) phục vụ Ban điều hành ra quyết định tức thì.",
+    imageUrl: IMAGES.pmo,
+  },
 ];

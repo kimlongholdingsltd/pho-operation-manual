@@ -1,4 +1,4 @@
-name: Daily FB Autopilot Trigger
+name: Daily FB Autopilot Backup
 on:
   schedule:
     - cron: "40 0 * * *"

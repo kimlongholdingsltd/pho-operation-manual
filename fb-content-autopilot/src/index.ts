@@ -157,6 +157,8 @@ export async function runAutoPost(
   options: AutoPostOptions = {},
 ): Promise<AutoPostResult> {
   assertConfig(env);
+  const todayVn=new Date(Date.now()+7*3600*1000).toISOString().slice(0,10);
+  if(!options.topicId && (await env.FB_POSTS_KV.get("last_post_date_vn"))===todayVn){return {ok:true,skipped:true,reason:"Đã đăng bài hôm nay ("+todayVn+")"} as any;}
 
   const { topic, reset, postedCount } = await selectTopic(env, options.topicId);
   console.log(`Chọn chủ đề "${topic.id}" (đã đăng ${postedCount}/${TOPICS.length}, reset=${reset}).`);
@@ -165,6 +167,7 @@ export async function runAutoPost(
   console.log(`Gemini viết xong ${countWords(caption)} từ.`);
 
   const postedAt = new Date().toISOString();
+  await env.FB_POSTS_KV.put("last_post_date_vn", todayVn);
   const photo = await postPhotoWithAiFallback(env, topic, caption);
   const postId = photo.post_id ?? photo.id;
   if (!postId) {

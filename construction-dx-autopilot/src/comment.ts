@@ -1,14 +1,9 @@
-/**
- * Tạo nội dung bình luận đầu tiên tự động dưới mỗi bài đăng Facebook của Mr. Anh.
- * Đặt link ở bình luận thay vì trong bài viết chính để tránh Facebook bóp tương tác (reach).
- */
-export function buildFirstComment(landingPageUrl: string): string {
-  const cleanUrl = landingPageUrl.trim();
+export function buildFirstComment(_landingPageUrl: string): string {
   return [
-    "📌 Anh/chị em làm nghề muốn trao đổi sâu hơn về quy trình Quản trị Dự án Xây dựng, kiểm soát chi phí QS/QA-QC, giao khoán nội bộ hoặc giải pháp Chuyển đổi số doanh nghiệp xây dựng:",
+    "📌 Anh/chị làm BQLDA và Tổng thầu đang dùng đủ thứ từ Excel, Primavera P6, BIM đến phần mềm kế toán nhưng Ban điều hành vẫn thiếu bức tranh tổng thể để ra quyết định kịp thời?",
     "",
-    `👉 Kết nối trực tiếp và xem thêm chia sẻ thực chiến từ Mr. Anh tại đây: ${cleanUrl}`,
+    "👉 Làm thử Bài đánh giá mức độ sẵn sàng vận hành số (MXOS™) hoàn toàn miễn phí để đo điểm xuất phát và nhận báo cáo lộ trình chuyển đổi số qua email tại: https://mxos.vn",
     "",
-    "💬 Hoặc để lại bình luận ngay bên dưới bài viết, Mr. Anh sẽ phản hồi chi tiết từng bài toán thực tế của anh/chị!",
+    "💬 Nếu cần trao đổi sâu hơn về bài toán hợp nhất dữ liệu dự án hoặc quản trị chi phí thực tế tại doanh nghiệp, anh/chị nhắn trực tiếp cho Page để kết nối cùng Mr. Anh nhé!",
   ].join("\n");
 }

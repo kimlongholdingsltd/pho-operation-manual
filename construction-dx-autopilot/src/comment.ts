@@ -1,8 +1,14 @@
+/**
+ * Tạo nội dung bình luận đầu tiên tự động dưới mỗi bài đăng Facebook của Mr. Anh.
+ * Đặt link ở bình luận thay vì trong bài viết chính để tránh Facebook bóp tương tác (reach).
+ */
 export function buildFirstComment(landingPageUrl: string): string {
+  const cleanUrl = landingPageUrl.trim();
   return [
-    "📌 Bộ biểu mẫu chuẩn hóa Quản lý Dự án (Tiến độ – Đấu thầu – Thanh toán) & File Excel tính điểm hòa vốn Căn hộ dịch vụ miễn phí tại:",
-    `👉 ${landingPageUrl}`,
+    "📌 Anh/chị em làm nghề muốn trao đổi sâu hơn về quy trình Quản trị Dự án Xây dựng, kiểm soát chi phí QS/QA-QC, giao khoán nội bộ hoặc giải pháp Chuyển đổi số doanh nghiệp xây dựng:",
     "",
-    "Nếu anh/chị đang vận hành Tổng thầu, BQLDA hoặc chuẩn bị đầu tư Căn hộ dịch vụ cần rà soát quy trình & suất đầu tư, nhắn trực tiếp cho Page để trao đổi cùng Mr. Anh.",
+    `👉 Kết nối trực tiếp và xem thêm chia sẻ thực chiến từ Mr. Anh tại đây: ${cleanUrl}`,
+    "",
+    "💬 Hoặc để lại bình luận ngay bên dưới bài viết, Mr. Anh sẽ phản hồi chi tiết từng bài toán thực tế của anh/chị!",
   ].join("\n");
 }

@@ -788,4 +788,62 @@ function json(status: number, body: unknown): Response {
   });
 }
 
-async function postPhotoWithAiFallback(env:Env,topic:Topic,caption:string):Promise<GraphResponse>{try{if(env.AI){const r:any=await env.AI.run("@cf/black-forest-labs/flux-1-schnell",{prompt:"Modern construction project management office and active high-rise building site in Vietnam, civil engineers reviewing 3D BIM structural models on digital tablets and laptops, hard hats, architectural blueprints, natural daylight, photorealistic editorial photography, no text, no watermark. Context: "+topic.title,steps:4});if(r?.image){const b=Uint8Array.from(atob(r.image),c=>c.charCodeAt(0));const f=new FormData();f.append("source",new Blob([b],{type:"image/jpeg"}),topic.id+".jpg");f.append("caption",caption);f.append("access_token",env.FB_PAGE_ACCESS_TOKEN);const res=await fetchWithTimeout(GRAPH_BASE+"/"+encodeURIComponent(env.FB_PAGE_ID)+"/photos",{method:"POST",body:f},FB_TIMEOUT_MS);const d=await res.json().catch(()=>null) as GraphResponse|null;if(res.ok&&d&&!d.error)return d;}}}catch(e){console.warn("AI fallback:",toErrorMessage(e))}return postPhoto(env,topic.imageUrl,caption);}
+function buildRealisticPhotoPrompt(topic: Topic): string {
+  const ch = (topic.chapter || "").toLowerCase();
+  let scene =
+    "Candid editorial photograph of a Vietnamese senior construction project manager in a crisp white button-up shirt and yellow hard hat standing at an active high-rise building site in Ho Chi Minh City, reviewing structural rebar and concrete formwork, soft overcast morning daylight, shallow depth of field";
+
+  if (ch.includes("chuyển đổi số") || ch.includes("mxos")) {
+    scene =
+      "Candid corporate documentary photograph inside a modern Vietnamese construction company war room, two civil engineers in smart-casual shirts looking at a clean large wall monitor showing project schedule Gantt charts and cost dashboards, warm natural window light, subtle bokeh background";
+  } else if (ch.includes("bqlda") || ch.includes("chủ đầu tư")) {
+    scene =
+      "Candid editorial photograph in a glass-walled architectural meeting room in Vietnam, an experienced Vietnamese project director discussing rolled architectural blueprints on an oak table with a colleague, natural daylight, authentic candid posture, shallow depth of field";
+  } else if (ch.includes("căn hộ") || ch.includes("chung cư")) {
+    scene =
+      "Architectural interior photography of a newly completed modern serviced apartment studio in Vietnam, warm natural morning sunlight through large windows, clean minimalist oak furniture, indoor plants, high dynamic range, crisp architectural lines";
+  }
+
+  return (
+    scene +
+    ". Shot on Sony A7R V, 50mm f/1.8 lens, natural skin texture, realistic fabric folds, authentic film grain, balanced color grading, zero text overlay, no watermark, no distorted hands."
+  );
+}
+
+async function postPhotoWithAiFallback(env: Env, topic: Topic, caption: string): Promise<GraphResponse> {
+  try {
+    if (env.AI) {
+      const prompt = buildRealisticPhotoPrompt(topic);
+      let r: any = await env.AI.run("@cf/black-forest-labs/flux-1-dev", {
+        prompt,
+        num_steps: 20,
+        guidance: 3.5,
+      }).catch(() => null);
+
+      if (!r?.image) {
+        r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
+          prompt,
+          steps: 8,
+        });
+      }
+
+      if (r?.image) {
+        const b = Uint8Array.from(atob(r.image), (c) => c.charCodeAt(0));
+        const f = new FormData();
+        f.append("source", new Blob([b], { type: "image/jpeg" }), topic.id + ".jpg");
+        f.append("caption", caption);
+        f.append("access_token", env.FB_PAGE_ACCESS_TOKEN);
+        const res = await fetchWithTimeout(
+          GRAPH_BASE + "/" + encodeURIComponent(env.FB_PAGE_ID) + "/photos",
+          { method: "POST", body: f },
+          FB_TIMEOUT_MS
+        );
+        const d = (await res.json().catch(() => null)) as GraphResponse | null;
+        if (res.ok && d && !d.error) return d;
+      }
+    }
+  } catch (e) {
+    console.warn("AI fallback:", toErrorMessage(e));
+  }
+  return postPhoto(env, topic.imageUrl, caption);
+}

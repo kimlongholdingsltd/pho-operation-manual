@@ -519,7 +519,7 @@ function normalizeHashtags(raw: string | null): string {
   for (const tag of tags) {
     if (!unique.some((t) => t.toLowerCase() === tag.toLowerCase())) unique.push(tag);
   }
-  if (!unique.some((t) => t.toLowerCase() === "#phokim")) unique.unshift("#MrAnh");
+  if (!unique.some((t) => t.toLowerCase() === "#mranh")) unique.unshift("#MrAnh");
   for (const tag of defaults) {
     if (unique.length >= 5) break;
     if (!unique.some((t) => t.toLowerCase() === tag.toLowerCase())) unique.push(tag);
@@ -788,4 +788,4 @@ function json(status: number, body: unknown): Response {
   });
 }
 
-async function postPhotoWithAiFallback(env:Env,topic:Topic,caption:string):Promise<GraphResponse>{try{if(env.AI){const r:any=await env.AI.run("@cf/black-forest-labs/flux-1-schnell",{prompt:"Authentic steaming bowl of Hanoi beef pho with clear golden broth, fresh herbs, clean Vietnamese pho restaurant kitchen, natural daylight, photorealistic, no text. Theme: "+topic.title,steps:4});if(r?.image){const b=Uint8Array.from(atob(r.image),c=>c.charCodeAt(0));const f=new FormData();f.append("source",new Blob([b],{type:"image/jpeg"}),topic.id+".jpg");f.append("caption",caption);f.append("access_token",env.FB_PAGE_ACCESS_TOKEN);const res=await fetchWithTimeout(GRAPH_BASE+"/"+encodeURIComponent(env.FB_PAGE_ID)+"/photos",{method:"POST",body:f},FB_TIMEOUT_MS);const d=await res.json().catch(()=>null) as GraphResponse|null;if(res.ok&&d&&!d.error)return d;}}}catch(e){console.warn("AI fallback:",toErrorMessage(e))}return postPhoto(env,topic.imageUrl,caption);}
+async function postPhotoWithAiFallback(env:Env,topic:Topic,caption:string):Promise<GraphResponse>{try{if(env.AI){const r:any=await env.AI.run("@cf/black-forest-labs/flux-1-schnell",{prompt:"Modern construction project management office and active high-rise building site in Vietnam, civil engineers reviewing 3D BIM structural models on digital tablets and laptops, hard hats, architectural blueprints, natural daylight, photorealistic editorial photography, no text, no watermark. Context: "+topic.title,steps:4});if(r?.image){const b=Uint8Array.from(atob(r.image),c=>c.charCodeAt(0));const f=new FormData();f.append("source",new Blob([b],{type:"image/jpeg"}),topic.id+".jpg");f.append("caption",caption);f.append("access_token",env.FB_PAGE_ACCESS_TOKEN);const res=await fetchWithTimeout(GRAPH_BASE+"/"+encodeURIComponent(env.FB_PAGE_ID)+"/photos",{method:"POST",body:f},FB_TIMEOUT_MS);const d=await res.json().catch(()=>null) as GraphResponse|null;if(res.ok&&d&&!d.error)return d;}}}catch(e){console.warn("AI fallback:",toErrorMessage(e))}return postPhoto(env,topic.imageUrl,caption);}

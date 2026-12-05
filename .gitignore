@@ -10,6 +10,8 @@ auto-provisioning-worker/.dev.vars
 auto-provisioning-worker/.wrangler/
 fb-content-autopilot/.dev.vars
 fb-content-autopilot/.wrangler/
+messenger-bot/.dev.vars
+messenger-bot/.wrangler/
 
 # OS / editor noise
 .DS_Store

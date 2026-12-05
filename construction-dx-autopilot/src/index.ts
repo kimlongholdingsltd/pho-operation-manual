@@ -158,7 +158,7 @@ export async function runAutoPost(
 ): Promise<AutoPostResult> {
   assertConfig(env);
   const todayVn=new Date(Date.now()+7*3600*1000).toISOString().slice(0,10);
-  if(!options.topicId && (await env.FB_POSTS_KV.get("last_post_date_vn"))===todayVn){return {ok:true,skipped:true,reason:"Đã đăng bài hôm nay ("+todayVn+")"} as any;}
+  if(!options.topicId && !(options as any).force && (await env.FB_POSTS_KV.get("last_post_date_vn"))===todayVn){return {ok:true,skipped:true,reason:"Đã đăng bài hôm nay ("+todayVn+")"} as any;}
 
   const { topic, reset, postedCount } = await selectTopic(env, options.topicId);
   console.log(`Chọn chủ đề "${topic.id}" (đã đăng ${postedCount}/${TOPICS.length}, reset=${reset}).`);
@@ -652,7 +652,8 @@ export default {
           return json(401, { ok: false, error: "unauthorized" });
         }
         const topicId = url.searchParams.get("topicId")?.trim() || undefined;
-        const result = await runAutoPost(env, topicId ? { topicId } : {});
+        const force = url.searchParams.get("force") === "1";
+        const result = await runAutoPost(env, { ...(topicId ? { topicId } : {}), ...(force ? { force } : {}) } as any);
         return json(200, result);
       }
 

@@ -633,21 +633,12 @@ async function graphPost(
 async function handleTemplateDownload(docParam: string, part: string): Promise<Response> {
   const m = docParam.toLowerCase().match(/tl-?0?(\d+)/) || docParam.toLowerCase().match(/(\d+)/);
   const num = m ? m[1].padStart(2, "0") : "01";
-  const apiUrl = "https://api.github.com/repos/kimlongholdingsltd/pho-operation-manual/contents/construction-dx-autopilot/templates?ref=main";
-  const r = await fetch(apiUrl, { headers: { "User-Agent": "mxos-autopilot" } });
-  if (!r.ok) return new Response("Cannot read templates folder: " + r.status, { status: 404 });
-  const files = (await r.json()) as Array<{ name: string; download_url: string }>;
-  const candidates = files.filter(f => f.name.includes("_" + num + "_"));
-  const file = (part === "docx" ? candidates.find(f => f.name.endsWith(".docx")) : null) || candidates[0];
-  if (!file || !file.download_url) return new Response("File not found for " + docParam, { status: 404 });
-  const raw = await fetch(file.download_url);
-  if (!raw.ok) return new Response("File not found on GitHub", { status: 404 });
-  return new Response(raw.body, {
-    headers: {
-      "Content-Type": raw.headers.get("content-type") || "application/octet-stream",
-      "Content-Disposition": `attachment; filename="${file.name}"`
-    }
-  });
+  const files = {"11":["Tai_Lieu_11_Ma_Tran_Chien_Luoc_Goi_Thau_Hop_Dong.xlsx"],"12":["Tai_Lieu_12_Thiet_Ke_Thanh_Toan_Can_Doi_Dong_Tien.xlsx"],"13":["Tai_Lieu_13_Bang_Tinh_Dieu_Chinh_Gia_2_Chieu.xlsx","Tai_Lieu_13_Mau_Dieu_Khoan_Dieu_Chinh_Gia_Hop_Dong.docx"],"14":["Tai_Lieu_14_Theo_Doi_Thanh_Quyet_Toan_Nha_Thau_IPC.xlsx"],"01":["Tai_Lieu_01_Bo_Chi_So_KPI_Dieu_Hanh_Tong_Thau_BQLDA.xlsx"],"04":["Tai_Lieu_04_Kiem_Soat_Ngan_Sach_Du_Phong_VO.xlsx"],"08":["Tai_Lieu_08_Mau_Quy_Dinh_Trien_Khai_BIM_BEP_Template_V2.docx"]}[num] || {"11":["Tai_Lieu_11_Ma_Tran_Chien_Luoc_Goi_Thau_Hop_Dong.xlsx"],"12":["Tai_Lieu_12_Thiet_Ke_Thanh_Toan_Can_Doi_Dong_Tien.xlsx"],"13":["Tai_Lieu_13_Bang_Tinh_Dieu_Chinh_Gia_2_Chieu.xlsx","Tai_Lieu_13_Mau_Dieu_Khoan_Dieu_Chinh_Gia_Hop_Dong.docx"],"14":["Tai_Lieu_14_Theo_Doi_Thanh_Quyet_Toan_Nha_Thau_IPC.xlsx"],"01":["Tai_Lieu_01_Bo_Chi_So_KPI_Dieu_Hanh_Tong_Thau_BQLDA.xlsx"],"04":["Tai_Lieu_04_Kiem_Soat_Ngan_Sach_Du_Phong_VO.xlsx"],"08":["Tai_Lieu_08_Mau_Quy_Dinh_Trien_Khai_BIM_BEP_Template_V2.docx"]}["01"];
+  const fileName = (part === "docx" ? files.find((x: string) => x.endsWith(".docx")) : null) || files[0];
+  const rawUrl = "https://raw.githubusercontent.com/kimlongholdingsltd/pho-operation-manual/main/construction-dx-autopilot/templates/" + encodeURIComponent(fileName);
+  const raw = await fetch(rawUrl, { headers: { "User-Agent": "mxos-autopilot" } });
+  if (!raw.ok) return new Response("Raw fetch failed (" + raw.status + "): " + rawUrl, { status: 404 });
+  return new Response(raw.body, { headers: { "Content-Type": raw.headers.get("content-type") || "application/octet-stream", "Content-Disposition": "attachment; filename=\"" + fileName + "\"" } });
 }
 
 export default {

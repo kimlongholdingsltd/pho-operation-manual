@@ -5,20 +5,20 @@ let cachedFont: Uint8Array | null = null;
 export function resolveTopicAssets(topicId: string, topicTitle: string) {
   const t = (topicId + " " + topicTitle).toLowerCase();
   if (t.includes("bim") || t.includes("19650") || t.includes("lod"))
-    return { docId: "tl-08", badge: "TẶNG MẪU QUY ĐỊNH BIM (BEP WORD)", scene: "3D BIM architectural structural building model glowing on screen in construction office, photorealistic, 8k", fallbackImg: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80" };
+    return { docId: "tl-08", badge: "TẶNG MẪU QUY ĐỊNH BIM (BEP WORD)", scene: "3D BIM architectural structural building model glowing on screen in construction office, photorealistic, 8k", fallbackImg: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?fm=png&fit=crop&w=820&h=900&q=80" };
   if (t.includes("thép") || t.includes("giá") || t.includes("trượt") || t.includes("commercial-06"))
-    return { docId: "tl-13", badge: "TẶNG FILE TÍNH BÙ/GIẢM GIÁ 2 CHIỀU ±5%", scene: "construction site with steel rebar bundles and tower cranes at sunset, high contrast architectural photography", fallbackImg: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=80" };
+    return { docId: "tl-13", badge: "TẶNG FILE TÍNH BÙ/GIẢM GIÁ 2 CHIỀU ±5%", scene: "construction site with steel rebar bundles and tower cranes at sunset, high contrast architectural photography", fallbackImg: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?fm=png&fit=crop&w=820&h=900&q=80" };
   if (t.includes("dòng tiền") || t.includes("thanh toán") || t.includes("milestone") || t.includes("commercial-04") || t.includes("commercial-07"))
-    return { docId: "tl-12", badge: "TẶNG BẢNG CÂN ĐỐI DÒNG TIỀN GÓI THẦU", scene: "construction project management desk with architectural blueprints and financial charts on tablet, photorealistic", fallbackImg: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80" };
+    return { docId: "tl-12", badge: "TẶNG BẢNG CÂN ĐỐI DÒNG TIỀN GÓI THẦU", scene: "construction project management desk with architectural blueprints and financial charts on tablet, photorealistic", fallbackImg: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?fm=png&fit=crop&w=820&h=900&q=80" };
   if (t.includes("ipc") || t.includes("quyết toán") || t.includes("nghiệm thu") || t.includes("commercial-08") || t.includes("commercial-09") || t.includes("commercial-10"))
-    return { docId: "tl-14", badge: "TẶNG BẢNG KIỂM SOÁT HỒ SƠ IPC 3 LỚP", scene: "senior construction engineer inspecting high-rise concrete structure with digital tablet on site, cinematic lighting", fallbackImg: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1200&q=80" };
+    return { docId: "tl-14", badge: "TẶNG BẢNG KIỂM SOÁT HỒ SƠ IPC 3 LỚP", scene: "senior construction engineer inspecting high-rise concrete structure with digital tablet on site, cinematic lighting", fallbackImg: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?fm=png&fit=crop&w=820&h=900&q=80" };
   if (t.includes("căn hộ") || t.includes("suất đầu tư") || t.includes("chung cư"))
-    return { docId: "tl-04", badge: "TẶNG BẢNG KIỂM SOÁT NGÂN SÁCH & SUẤT ĐẦU TƯ", scene: "modern boutique serviced apartment building exterior architectural visualization, warm evening lighting, 8k", fallbackImg: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80" };
+    return { docId: "tl-04", badge: "TẶNG BẢNG KIỂM SOÁT NGÂN SÁCH & SUẤT ĐẦU TƯ", scene: "modern boutique serviced apartment building exterior architectural visualization, warm evening lighting, 8k", fallbackImg: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?fm=png&fit=crop&w=820&h=900&q=80" };
   if (t.includes("gói thầu") || t.includes("hợp đồng") || t.includes("d&b") || t.includes("commercial"))
-    return { docId: "tl-11", badge: "TẶNG MA TRẬN PHÂN CHIA GÓI THẦU & HĐ", scene: "high-rise commercial building under construction with glass facade and cranes, corporate engineering style", fallbackImg: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80" };
+    return { docId: "tl-11", badge: "TẶNG MA TRẬN PHÂN CHIA GÓI THẦU & HĐ", scene: "high-rise commercial building under construction with glass facade and cranes, corporate engineering style", fallbackImg: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?fm=png&fit=crop&w=820&h=900&q=80" };
   if (t.includes("phát sinh") || t.includes("vo") || t.includes("dự phòng"))
-    return { docId: "tl-04", badge: "TẶNG FILE KIỂM SOÁT NGÂN SÁCH & VO", scene: "architectural engineering blueprint review with digital tablet on desk, dramatic lighting", fallbackImg: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80" };
-  return { docId: "tl-01", badge: "TẶNG BỘ CHỈ SỐ KPI ĐIỀU HÀNH DỰ ÁN", scene: "panoramic view of a modern skyscraper construction site with tower cranes at dusk, ultra sharp", fallbackImg: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1200&q=80" };
+    return { docId: "tl-04", badge: "TẶNG FILE KIỂM SOÁT NGÂN SÁCH & VO", scene: "architectural engineering blueprint review with digital tablet on desk, dramatic lighting", fallbackImg: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?fm=png&fit=crop&w=820&h=900&q=80" };
+  return { docId: "tl-01", badge: "TẶNG BỘ CHỈ SỐ KPI ĐIỀU HÀNH DỰ ÁN", scene: "panoramic view of a modern skyscraper construction site with tower cranes at dusk, ultra sharp", fallbackImg: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?fm=png&fit=crop&w=820&h=900&q=80" };
 }
 
 function escXml(s: string) {
@@ -72,7 +72,7 @@ export async function buildInfographicPng(ai: any, topicId: string, topicTitle: 
   }
 
   if (!imgDataUri) {
-    const fetched = await fetchBase64Image(topicImageUrl || fallbackImg);
+    const fetched = await fetchBase64Image(fallbackImg);
     if (fetched) imgDataUri = `data:${fetched.mime};base64,${fetched.b64}`;
   }
 
@@ -90,10 +90,10 @@ export async function buildInfographicPng(ai: any, topicId: string, topicTitle: 
   const yellowY = startY + whiteLines.length * lineGap + 10;
 
   const bgTag = imgDataUri
-    ? `<image href="${imgDataUri}" x="380" y="0" width="820" height="900" preserveAspectRatio="xMidYMid slice"/>`
+    ? `<image href="${imgDataUri}" xlink:href="${imgDataUri}" x="380" y="0" width="820" height="900" preserveAspectRatio="xMidYMid slice"/>`
     : `<rect x="380" y="0" width="820" height="900" fill="#1e293b"/>`;
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="900" viewBox="0 0 1200 900">
     <defs>
       <linearGradient id="leftFade" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0%" stop-color="#0f172a" stop-opacity="1"/>

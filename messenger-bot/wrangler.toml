@@ -1,0 +1,40 @@
+# Cloudflare Worker: pho-messenger-bot
+# AI Chatbot tư vấn tự động trên Facebook Messenger cho Fanpage Phở Kim.
+#
+# Luồng chính:
+#   GET  /webhook — xác thực Meta (hub.mode / hub.verify_token / hub.challenge).
+#   POST /webhook — nhận tin nhắn, gửi typing_on, gọi Gemini 2.5 Flash trả lời,
+#                   phát hiện SĐT Việt Nam và lưu lead vào ORDERS_KV.
+#   GET  /health  — kiểm tra Worker còn sống.
+#
+# Secrets KHÔNG khai báo ở đây — nạp bằng `npx wrangler secret put <TÊN>`:
+#   GEMINI_API_KEY · FB_PAGE_ACCESS_TOKEN · FB_VERIFY_TOKEN
+# Tùy chọn (khuyến nghị): FB_APP_SECRET để xác thực chữ ký X-Hub-Signature-256.
+
+name = "pho-messenger-bot"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+# Ghi log mỗi lần nhận webhook / gọi Gemini / gửi tin để tra cứu lỗi.
+[observability]
+enabled = true
+
+# ---------------------------------------------------------------------------
+# Dùng chung namespace ORDERS_KV với auto-provisioning-worker:
+#   chat:<psid>  — lịch sử hội thoại ngắn hạn, tự hết hạn sau 24 giờ.
+#   lead:*       — khách để lại SĐT, giữ 1 năm để đội ngũ gọi tư vấn.
+#   messenger:mid:<mid>      — chống xử lý trùng khi Meta retry webhook.
+#   messenger:lead:<psid>:<phone> — chống lưu trùng cùng một SĐT của một khách.
+# ---------------------------------------------------------------------------
+[[kv_namespaces]]
+binding = "ORDERS_KV"
+id = "aa27fb49b1424f34a2b76706e35e0c7c"
+
+[vars]
+# Fanpage Phở Kim (chỉ dãy số).
+FB_PAGE_ID = "1402352619636386"
+# Model Gemini dùng để trả lời. Đổi model chỉ cần sửa biến này.
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+# Landing Page phễu 3 tầng: Excel miễn phí / Cẩm nang 499k / Tư vấn 1-1.
+LANDING_PAGE_URL = "https://cam-nang-quan-pho.pages.dev"

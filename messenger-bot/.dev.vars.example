@@ -1,0 +1,18 @@
+# Sao chép file này thành `.dev.vars` để chạy `npm run dev` ở máy local.
+# TUYỆT ĐỐI không điền giá trị thật vào file này — file được commit lên git.
+# Giá trị thật chỉ đặt trong `.dev.vars` (đã nằm trong .gitignore).
+
+# API key Google AI Studio cho Gemini.
+GEMINI_API_KEY=thay_bang_gemini_api_key
+
+# Page Access Token dài hạn của Fanpage Phở Kim.
+FB_PAGE_ACCESS_TOKEN=thay_bang_page_access_token
+
+# Chuỗi xác thực webhook Meta — phải khớp với "Verify Token" nhập trên Dashboard.
+FB_VERIFY_TOKEN=phokim_messenger_2026
+
+# Tùy chọn nhưng KHUYẾN NGHỊ: App Secret của Meta để kiểm tra X-Hub-Signature-256,
+# tránh người lạ gọi webhook và đốt quota Gemini.
+# FB_APP_SECRET=thay_bang_app_secret
+
+# FB_PAGE_ID, GEMINI_MODEL, LANDING_PAGE_URL lấy từ [vars] trong wrangler.toml.

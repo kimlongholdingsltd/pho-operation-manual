@@ -4,34 +4,55 @@ let cachedFont: Uint8Array | null = null;
 
 export function resolveTopicAssets(topicId: string, topicTitle: string) {
   const t = (topicId + " " + topicTitle).toLowerCase();
-  if (t.includes("bim") || t.includes("19650") || t.includes("lod")) return { docId: "tl-08", badge: "TẶNG MẪU QUY ĐỊNH BIM (BEP WORD)", bgUrl: "images.unsplash.com/photo-1503387762-592deb58ef4e?w=1200&h=900&fit=crop&q=85" };
-  if (t.includes("thép") || t.includes("giá") || t.includes("trượt")) return { docId: "tl-13", badge: "TẶNG FILE TÍNH BÙ/GIẢM GIÁ ±5%", bgUrl: "images.unsplash.com/photo-1504307651254-35680f356dfd?w=1200&h=900&fit=crop&q=85" };
-  if (t.includes("dòng tiền") || t.includes("thanh toán")) return { docId: "tl-12", badge: "TẶNG BẢNG CÂN ĐỐI DÒNG TIỀN", bgUrl: "images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1200&h=900&fit=crop&q=85" };
-  if (t.includes("ipc") || t.includes("quyết toán")) return { docId: "tl-14", badge: "TẶNG BẢNG KIỂM SOÁT IPC 3 LỚP", bgUrl: "images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1200&h=900&fit=crop&q=85" };
-  if (t.includes("căn hộ") || t.includes("suất đầu tư")) return { docId: "tl-04", badge: "TẶNG BẢNG KIỂM SOÁT NGÂN SÁCH", bgUrl: "images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1200&h=900&fit=crop&q=85" };
-  if (t.includes("gói thầu") || t.includes("hợp đồng")) return { docId: "tl-11", badge: "TẶNG MA TRẬN GÓI THẦU & HĐ", bgUrl: "images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&h=900&fit=crop&q=85" };
+  if (t.includes("bim") || t.includes("19650") || t.includes("lod"))
+    return { docId: "tl-08", badge: "TẶNG MẪU QUY ĐỊNH BIM (BEP WORD)", bgUrl: "images.unsplash.com/photo-1503387762-592deb58ef4e?w=1200&h=900&fit=crop&q=85" };
+  if (t.includes("thép") || t.includes("giá") || t.includes("trượt"))
+    return { docId: "tl-13", badge: "TẶNG FILE TÍNH BÙ/GIẢM GIÁ ±5%", bgUrl: "images.unsplash.com/photo-1504307651254-35680f356dfd?w=1200&h=900&fit=crop&q=85" };
+  if (t.includes("dòng tiền") || t.includes("thanh toán"))
+    return { docId: "tl-12", badge: "TẶNG BẢNG CÂN ĐỐI DÒNG TIỀN", bgUrl: "images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1200&h=900&fit=crop&q=85" };
+  if (t.includes("ipc") || t.includes("quyết toán"))
+    return { docId: "tl-14", badge: "TẶNG BẢNG KIỂM SOÁT IPC 3 LỚP", bgUrl: "images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1200&h=900&fit=crop&q=85" };
+  if (t.includes("vật liệu") || t.includes("thiết bị") || t.includes("hoàn thiện"))
+    return { docId: "tl-04", badge: "TẶNG BẢNG KIỂM SOÁT NGÂN SÁCH VẬT TƯ", bgUrl: "images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1200&h=900&fit=crop&q=85" };
+  if (t.includes("căn hộ") || t.includes("suất đầu tư"))
+    return { docId: "tl-04", badge: "TẶNG BẢNG KIỂM SOÁT NGÂN SÁCH", bgUrl: "images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1200&h=900&fit=crop&q=85" };
+  if (t.includes("gói thầu") || t.includes("hợp đồng"))
+    return { docId: "tl-11", badge: "TẶNG MA TRẬN GÓI THẦU & HĐ", bgUrl: "images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&h=900&fit=crop&q=85" };
   return { docId: "tl-01", badge: "TẶNG BỘ CHỈ SỐ KPI ĐIỀU HÀNH", bgUrl: "images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1200&h=900&fit=crop&q=85" };
 }
+
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 function formatPosterHeadline(raw: string) {
   let core = raw.replace(/^[^\p{L}\p{N}]+/gu, "").replace(/\([^)]*\)/g, "").split(/[:–—]/)[0].trim();
-  core = core.replace(/^(quy trình|hướng dẫn|cách|bí quyết|chiến lược|giải pháp)\s+/i, "").toUpperCase();
-  const words = core.split(/\s+/).slice(0, 8);
-  const lines: string[] = []; let cur = "";
-  for (const w of words) { if ((cur + " " + w).trim().length <= 16) cur = (cur + " " + w).trim(); else { if (cur) lines.push(cur); cur = w; } }
+  core = core.replace(/^(quy trình|hướng dẫn|cách|bí quyết|chiến lược|giải pháp|đầu tư)\s+/i, "").trim();
+  const words = core.toUpperCase().split(/\s+/).filter(Boolean);
+  if (words.length <= 2) return { white: [words.join(" ") || "QUẢN TRỊ DỰ ÁN"], yellow: "CHUẨN THỰC CHIẾN" };
+  const kept = words.slice(0, Math.min(words.length, 6));
+  const lines: string[] = [];
+  let cur = "";
+  for (const w of kept) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (next.length <= 15) {
+      cur = next;
+    } else {
+      if (cur) lines.push(cur);
+      cur = w;
+    }
+  }
   if (cur) lines.push(cur);
-  if (lines.length === 1) return { white: [lines[0]], yellow: "CHUẨN BQLDA & TỔNG THẦU" };
-  if (lines.length > 3) return { white: [lines[0], lines[1]], yellow: lines[2] };
-  return { white: lines.slice(0, -1), yellow: lines[lines.length - 1] };
+  const finalLines = lines.slice(0, 3);
+  if (finalLines.length === 1) return { white: [finalLines[0]], yellow: "CHUẨN THỰC CHIẾN" };
+  return { white: finalLines.slice(0, -1), yellow: finalLines[finalLines.length - 1] };
 }
 export async function buildTransparentOverlayPng(id: string, title: string) {
   const { docId, badge, bgUrl } = resolveTopicAssets(id, title);
   if (!cachedFont) cachedFont = new Uint8Array(await (await fetch("https://github.com/google/fonts/raw/main/ofl/bevietnampro/BeVietnamPro-ExtraBold.ttf")).arrayBuffer());
   const { white, yellow } = formatPosterHeadline(title);
-  const startY = white.length === 1 ? 235 : 210;
-  const wSvg = white.map((ln, i) => `<text x="60" y="${startY + i * 68}" font-family="Be Vietnam Pro" font-size="52" font-weight="800" fill="#fff">${esc(ln)}</text>`).join("");
-  const yY = startY + white.length * 68 + 12;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a" stop-opacity="0.98"/><stop offset="52%" stop-color="#1b365d" stop-opacity="0.90"/><stop offset="78%" stop-color="#1b365d" stop-opacity="0.25"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></linearGradient></defs><rect width="1200" height="900" fill="url(#g)"/><rect x="60" y="56" width="250" height="44" rx="22" fill="#0f766e"/><text x="185" y="85" font-family="Be Vietnam Pro" font-size="20" font-weight="800" fill="#fff" text-anchor="middle">MR. ANH • MXOS™</text>${wSvg}<text x="60" y="${yY}" font-family="Be Vietnam Pro" font-size="56" font-weight="800" fill="#facc15">${esc(yellow)}</text><rect x="60" y="535" width="8" height="105" fill="#facc15"/><text x="86" y="578" font-family="Be Vietnam Pro" font-size="26" font-weight="800" fill="#f8fafc">QUẢN TRỊ DỰ ÁN XÂY DỰNG &amp; CHUYỂN ĐỔI SỐ</text><text x="86" y="620" font-family="Be Vietnam Pro" font-size="23" font-weight="800" fill="#cbd5e1">Kinh nghiệm thực chiến từ BQLDA &amp; Tổng thầu</text><rect x="60" y="695" width="670" height="64" rx="10" fill="#f59e0b"/><text x="395" y="736" font-family="Be Vietnam Pro" font-size="23" font-weight="800" fill="#0f172a" text-anchor="middle">🎁 ${esc(badge)}</text></svg>`;
+  const startY = white.length === 1 ? 240 : 215;
+  const wSvg = white.map((ln, i) => `<text x="60" y="${startY + i * 66}" font-family="Be Vietnam Pro" font-size="50" font-weight="800" fill="#fff">${esc(ln)}</text>`).join("");
+  const yY = startY + white.length * 66 + 12;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a" stop-opacity="0.98"/><stop offset="52%" stop-color="#1b365d" stop-opacity="0.90"/><stop offset="78%" stop-color="#1b365d" stop-opacity="0.25"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></linearGradient></defs><rect width="1200" height="900" fill="url(#g)"/><rect x="60" y="56" width="250" height="44" rx="22" fill="#0f766e"/><text x="185" y="85" font-family="Be Vietnam Pro" font-size="20" font-weight="800" fill="#fff" text-anchor="middle">MR. ANH • MXOS™</text>${wSvg}<text x="60" y="${yY}" font-family="Be Vietnam Pro" font-size="54" font-weight="800" fill="#facc15">${esc(yellow)}</text><rect x="60" y="535" width="8" height="105" fill="#facc15"/><text x="86" y="578" font-family="Be Vietnam Pro" font-size="26" font-weight="800" fill="#f8fafc">QUẢN TRỊ DỰ ÁN XÂY DỰNG &amp; CHUYỂN ĐỔI SỐ</text><text x="86" y="620" font-family="Be Vietnam Pro" font-size="23" font-weight="800" fill="#cbd5e1">Kinh nghiệm thực chiến từ BQLDA &amp; Tổng thầu</text><rect x="60" y="695" width="670" height="64" rx="10" fill="#f59e0b"/><text x="395" y="736" font-family="Be Vietnam Pro" font-size="23" font-weight="800" fill="#0f172a" text-anchor="middle">🎁 ${esc(badge)}</text></svg>`;
   return { png: new Resvg(svg, { font: { fontBuffers: [cachedFont], defaultFontFamily: "Be Vietnam Pro" } }).render().asPng(), docId, badge, bgUrl };
 }
 export async function composeInfographic(id: string, title: string, fallbackUrl?: string) {

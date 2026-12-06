@@ -852,7 +852,7 @@ async function uploadInfographicBinary(env: Env, png: Uint8Array, caption: strin
 async function postPhotoWithAiFallback(env: Env, topic: Topic, caption: string): Promise<GraphResponse> {
   try {
     if (env.AI) {
-      const { png } = await buildInfographicPng(env.AI, topic.id, topic.title);
+      const { png } = await buildInfographicPng(env.AI, topic.id, topic.title, topic.imageUrl);
       return await uploadInfographicBinary(env, png, caption);
     }
   } catch (e) { console.error("Infographic fallback:", toErrorMessage(e)); }

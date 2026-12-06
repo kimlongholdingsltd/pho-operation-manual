@@ -1,70 +1,119 @@
 import { Resvg } from "@cf-wasm/resvg";
+
 let cachedFont: Uint8Array | null = null;
 
 export function resolveTopicAssets(topicId: string, topicTitle: string) {
   const t = (topicId + " " + topicTitle).toLowerCase();
   if (t.includes("bim") || t.includes("19650") || t.includes("lod"))
-    return { docId: "tl-08", badge: "TẶNG MẪU QUY ĐỊNH BIM (BEP WORD)", scene: "modern 3D BIM architectural structural building model glowing on a large screen in a construction command center, dramatic lighting, dark moody left side for text copy space, photorealistic, 8k" };
+    return { docId: "tl-08", badge: "TẶNG MẪU QUY ĐỊNH BIM (BEP WORD)", scene: "3D BIM architectural structural building model glowing on screen in construction office, photorealistic, 8k", fallbackImg: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80" };
   if (t.includes("thép") || t.includes("giá") || t.includes("trượt") || t.includes("commercial-06"))
-    return { docId: "tl-13", badge: "TẶNG FILE TÍNH BÙ/GIẢM GIÁ 2 CHIỀU ±5%", scene: "dramatic construction site with steel rebar bundles, tower cranes at golden hour sunset, dark gradient shadow on the left side for typography space, high contrast architectural photography" };
+    return { docId: "tl-13", badge: "TẶNG FILE TÍNH BÙ/GIẢM GIÁ 2 CHIỀU ±5%", scene: "construction site with steel rebar bundles and tower cranes at sunset, high contrast architectural photography", fallbackImg: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=80" };
   if (t.includes("dòng tiền") || t.includes("thanh toán") || t.includes("milestone") || t.includes("commercial-04") || t.includes("commercial-07"))
-    return { docId: "tl-12", badge: "TẶNG BẢNG CÂN ĐỐI DÒNG TIỀN GÓI THẦU", scene: "executive construction project management desk with architectural blueprints, financial cashflow charts on a tablet, golden helmet, dark moody left background for text space, photorealistic" };
+    return { docId: "tl-12", badge: "TẶNG BẢNG CÂN ĐỐI DÒNG TIỀN GÓI THẦU", scene: "construction project management desk with architectural blueprints and financial charts on tablet, photorealistic", fallbackImg: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80" };
   if (t.includes("ipc") || t.includes("quyết toán") || t.includes("nghiệm thu") || t.includes("commercial-08") || t.includes("commercial-09") || t.includes("commercial-10"))
-    return { docId: "tl-14", badge: "TẶNG BẢNG KIỂM SOÁT HỒ SƠ IPC 3 LỚP", scene: "senior construction engineer inspecting high-rise concrete structure with digital tablet on site, moody dark left side for headline overlay, cinematic lighting" };
+    return { docId: "tl-14", badge: "TẶNG BẢNG KIỂM SOÁT HỒ SƠ IPC 3 LỚP", scene: "senior construction engineer inspecting high-rise concrete structure with digital tablet on site, cinematic lighting", fallbackImg: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1200&q=80" };
+  if (t.includes("căn hộ") || t.includes("suất đầu tư") || t.includes("chung cư"))
+    return { docId: "tl-04", badge: "TẶNG BẢNG KIỂM SOÁT NGÂN SÁCH & SUẤT ĐẦU TƯ", scene: "modern boutique serviced apartment building exterior architectural visualization, warm evening lighting, 8k", fallbackImg: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80" };
   if (t.includes("gói thầu") || t.includes("hợp đồng") || t.includes("d&b") || t.includes("commercial"))
-    return { docId: "tl-11", badge: "TẶNG MA TRẬN PHÂN CHIA GÓI THẦU & HĐ", scene: "high-rise commercial building under construction with glass facade and cranes, dark slate gradient area on the left side for bold title text, corporate engineering style" };
+    return { docId: "tl-11", badge: "TẶNG MA TRẬN PHÂN CHIA GÓI THẦU & HĐ", scene: "high-rise commercial building under construction with glass facade and cranes, corporate engineering style", fallbackImg: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80" };
   if (t.includes("phát sinh") || t.includes("vo") || t.includes("dự phòng"))
-    return { docId: "tl-04", badge: "TẶNG FILE KIỂM SOÁT NGÂN SÁCH & VO", scene: "architectural engineering blueprint review with red markups and digital tablet on a dark oak table, dramatic spotlight on the right, dark clean left side for text" };
-  return { docId: "tl-01", badge: "TẶNG BỘ CHỈ SỐ KPI ĐIỀU HÀNH DỰ ÁN", scene: "panoramic aerial view of a large modern skyscraper construction site with tower cranes at dusk, moody dark navy shadow on the left side for headline text, ultra sharp" };
+    return { docId: "tl-04", badge: "TẶNG FILE KIỂM SOÁT NGÂN SÁCH & VO", scene: "architectural engineering blueprint review with digital tablet on desk, dramatic lighting", fallbackImg: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80" };
+  return { docId: "tl-01", badge: "TẶNG BỘ CHỈ SỐ KPI ĐIỀU HÀNH DỰ ÁN", scene: "panoramic view of a modern skyscraper construction site with tower cranes at dusk, ultra sharp", fallbackImg: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1200&q=80" };
 }
 
 function escXml(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function splitHeadline(rawTitle: string): { line1: string; line2: string; highlight: string } {
-  const clean = rawTitle.replace(/^[^\p{L}\p{N}]+/gu, "").toUpperCase().trim();
+function wrapHeadline(rawTitle: string): { whiteLines: string[]; yellowLine: string } {
+  const clean = rawTitle.replace(/^[^\p{L}\p{N}]+/gu, "").replace(/[:–—-]+/g, " ").toUpperCase().trim();
   const words = clean.split(/\s+/);
-  if (words.length <= 4) return { line1: words.slice(0, 2).join(" "), line2: "", highlight: words.slice(2).join(" ") || "THỰC CHIẾN" };
-  const cut = Math.min(3, Math.ceil(words.length * 0.35));
-  const highlight = words.slice(-cut).join(" ");
-  const rest = words.slice(0, -cut);
-  const mid = Math.ceil(rest.length / 2);
-  return { line1: rest.slice(0, mid).join(" "), line2: rest.slice(mid).join(" "), highlight };
+  const lines: string[] = [];
+  let cur = "";
+  for (const w of words) {
+    if ((cur + " " + w).trim().length <= 19) {
+      cur = (cur + " " + w).trim();
+    } else {
+      if (cur) lines.push(cur);
+      cur = w;
+    }
+  }
+  if (cur) lines.push(cur);
+  const capped = lines.slice(0, 4);
+  if (capped.length === 1) return { whiteLines: [capped[0]], yellowLine: "GIẢI PHÁP THỰC CHIẾN" };
+  return { whiteLines: capped.slice(0, -1), yellowLine: capped[capped.length - 1] };
 }
 
-export async function buildInfographicPng(ai: any, topicId: string, topicTitle: string): Promise<{ png: Uint8Array; docId: string; badge: string }> {
-  const { docId, badge, scene } = resolveTopicAssets(topicId, topicTitle);
-  const aiRes = await ai.run("@cf/black-forest-labs/flux-1-schnell", { prompt: scene, steps: 4 });
-  const b64 = aiRes?.image;
-  if (!b64) throw new Error("Workers AI không trả về dữ liệu ảnh.");
+async function fetchBase64Image(url: string): Promise<{ b64: string; mime: string } | null> {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    const mime = r.headers.get("content-type") || "image/jpeg";
+    const buf = new Uint8Array(await r.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < buf.length; i += 8192) {
+      bin += String.fromCharCode(...buf.subarray(i, i + 8192));
+    }
+    return { b64: btoa(bin), mime };
+  } catch {
+    return null;
+  }
+}
 
-    if (!cachedFont) {
+export async function buildInfographicPng(ai: any, topicId: string, topicTitle: string, topicImageUrl?: string): Promise<{ png: Uint8Array; docId: string; badge: string }> {
+  const { docId, badge, scene, fallbackImg } = resolveTopicAssets(topicId, topicTitle);
+  let imgDataUri = "";
+
+  if (ai) {
+    try {
+      const aiRes = await ai.run("@cf/black-forest-labs/flux-1-schnell", { prompt: scene, steps: 4 });
+      if (aiRes?.image) imgDataUri = `data:image/png;base64,${aiRes.image}`;
+    } catch {}
+  }
+
+  if (!imgDataUri) {
+    const fetched = await fetchBase64Image(topicImageUrl || fallbackImg);
+    if (fetched) imgDataUri = `data:${fetched.mime};base64,${fetched.b64}`;
+  }
+
+  if (!cachedFont) {
     const fRes = await fetch("https://github.com/google/fonts/raw/main/ofl/bevietnampro/BeVietnamPro-ExtraBold.ttf");
     cachedFont = new Uint8Array(await fRes.arrayBuffer());
   }
 
-  const { line1, line2, highlight } = splitHeadline(topicTitle);
+  const { whiteLines, yellowLine } = wrapHeadline(topicTitle);
+  const startY = 205;
+  const lineGap = 62;
+  const whiteSvg = whiteLines
+    .map((ln, idx) => `<text x="60" y="${startY + idx * lineGap}" font-family="Be Vietnam Pro" font-size="48" font-weight="800" fill="#ffffff">${escXml(ln)}</text>`)
+    .join("\n    ");
+  const yellowY = startY + whiteLines.length * lineGap + 10;
+
+  const bgTag = imgDataUri
+    ? `<image href="${imgDataUri}" x="380" y="0" width="820" height="900" preserveAspectRatio="xMidYMid slice"/>`
+    : `<rect x="380" y="0" width="820" height="900" fill="#1e293b"/>`;
+
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
     <defs>
-      <linearGradient id="ov" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#0f172a" stop-opacity="0.95"/>
-        <stop offset="56%" stop-color="#1b365d" stop-opacity="0.80"/>
-        <stop offset="100%" stop-color="#0f172a" stop-opacity="0.16"/>
+      <linearGradient id="leftFade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#0f172a" stop-opacity="1"/>
+        <stop offset="48%" stop-color="#1b365d" stop-opacity="0.98"/>
+        <stop offset="72%" stop-color="#1b365d" stop-opacity="0.55"/>
+        <stop offset="100%" stop-color="#0f172a" stop-opacity="0.10"/>
       </linearGradient>
     </defs>
-    <image href="data:image/png;base64,${b64}" width="1200" height="900" preserveAspectRatio="xMidYMid slice"/>
-    <rect width="1200" height="900" fill="url(#ov)"/>
-    <rect x="64" y="64" width="250" height="44" rx="22" fill="#0f766e"/>
-    <text x="189" y="93" font-family="Be Vietnam Pro" font-size="20" font-weight="800" fill="#ffffff" text-anchor="middle">MR. ANH • MXOS™</text>
-    <text x="64" y="250" font-family="Be Vietnam Pro" font-size="62" font-weight="800" fill="#ffffff">${escXml(line1)}</text>
-    <text x="64" y="335" font-family="Be Vietnam Pro" font-size="62" font-weight="800" fill="#ffffff">${escXml(line2)}</text>
-    <text x="64" y="435" font-family="Be Vietnam Pro" font-size="74" font-weight="800" fill="#facc15">${escXml(highlight)}</text>
-    <rect x="64" y="540" width="8" height="110" fill="#facc15"/>
-    <text x="90" y="585" font-family="Be Vietnam Pro" font-size="28" font-weight="800" fill="#f8fafc">QUẢN TRỊ DỰ ÁN XÂY DỰNG &amp; CHUYỂN ĐỔI SỐ</text>
-    <text x="90" y="628" font-family="Be Vietnam Pro" font-size="25" font-weight="800" fill="#cbd5e1">Kinh nghiệm thực chiến từ BQLDA &amp; Tổng thầu</text>
-    <rect x="64" y="700" width="690" height="64" rx="10" fill="#f59e0b"/>
-    <text x="409" y="741" font-family="Be Vietnam Pro" font-size="25" font-weight="800" fill="#0f172a" text-anchor="middle">🎁 ${escXml(badge)}</text>
+    <rect width="1200" height="900" fill="#0f172a"/>
+    ${bgTag}
+    <rect width="1200" height="900" fill="url(#leftFade)"/>
+    <rect x="60" y="56" width="250" height="44" rx="22" fill="#0f766e"/>
+    <text x="185" y="85" font-family="Be Vietnam Pro" font-size="20" font-weight="800" fill="#ffffff" text-anchor="middle">MR. ANH • MXOS™</text>
+    ${whiteSvg}
+    <text x="60" y="${yellowY}" font-family="Be Vietnam Pro" font-size="54" font-weight="800" fill="#facc15">${escXml(yellowLine)}</text>
+    <rect x="60" y="535" width="8" height="105" fill="#facc15"/>
+    <text x="86" y="578" font-family="Be Vietnam Pro" font-size="26" font-weight="800" fill="#f8fafc">QUẢN TRỊ DỰ ÁN XÂY DỰNG &amp; CHUYỂN ĐỔI SỐ</text>
+    <text x="86" y="620" font-family="Be Vietnam Pro" font-size="23" font-weight="800" fill="#cbd5e1">Kinh nghiệm thực chiến từ BQLDA &amp; Tổng thầu</text>
+    <rect x="60" y="695" width="670" height="64" rx="10" fill="#f59e0b"/>
+    <text x="395" y="736" font-family="Be Vietnam Pro" font-size="23" font-weight="800" fill="#0f172a" text-anchor="middle">🎁 ${escXml(badge)}</text>
   </svg>`;
 
   const resvg = new Resvg(svg, { font: { fontBuffers: [cachedFont], defaultFontFamily: "Be Vietnam Pro" } });

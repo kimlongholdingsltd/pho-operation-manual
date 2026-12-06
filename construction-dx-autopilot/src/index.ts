@@ -796,6 +796,8 @@ function buildRealisticPhotoPrompt(topic: Topic): string {
   if (ch.includes("chuyển đổi số") || ch.includes("mxos")) {
     scene =
       "Candid corporate documentary photograph inside a modern Vietnamese construction company war room, two civil engineers in smart-casual shirts looking at a clean large wall monitor showing project schedule Gantt charts and cost dashboards, warm natural window light, subtle bokeh background";
+  } else if (ch.includes("đấu thầu") || ch.includes("hợp đồng") || ch.includes("dòng tiền")) {
+    scene = "Candid corporate documentary photograph in a modern Vietnamese project management boardroom, a senior commercial director and contract manager reviewing tender comparison spreadsheets and project cashflow charts on a sleek laptop and printed contract binder, natural daylight through floor-to-ceiling windows, shallow depth of field";
   } else if (ch.includes("bqlda") || ch.includes("chủ đầu tư")) {
     scene =
       "Candid editorial photograph in a glass-walled architectural meeting room in Vietnam, an experienced Vietnamese project director discussing rolled architectural blueprints on an oak table with a colleague, natural daylight, authentic candid posture, shallow depth of field";

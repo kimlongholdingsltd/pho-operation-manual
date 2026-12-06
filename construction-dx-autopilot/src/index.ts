@@ -1,3 +1,4 @@
+import { buildInfographicPng, resolveTopicAssets } from "./infographic";
 /**
  * Cloudflare Worker — pho-fb-autopilot
  *
@@ -177,7 +178,7 @@ export async function runAutoPost(
   let commentId: string | null = null;
   let commentError: string | undefined;
   try {
-    commentId = await postLandingPageComment(env, postId);
+    commentId = await postLandingPageComment(env, postId, topic);
   } catch (err) {
     commentError = toErrorMessage(err);
     console.error(`Đã đăng bài ${postId} nhưng bình luận link thất bại: ${commentError}`);
@@ -578,8 +579,10 @@ async function postPhoto(
   );
 }
 
-async function postLandingPageComment(env: Env, postId: string): Promise<string> {
-  const message = buildFirstComment(env.LANDING_PAGE_URL);
+async function postLandingPageComment(env: Env, postId: string, topic?: Topic): Promise<string> {
+  const asset = topic ? resolveTopicAssets(topic.id, topic.title) : { docId: "tl-01", badge: "TẶNG BỘ TÀI LIỆU QUẢN TRỊ DỰ ÁN" };
+  const docUrl = "https://construction-dx-autopilot.kimlongholdings-ltd.workers.dev/tai-lieu?doc=" + asset.docId;
+  const message = "🎁 " + asset.badge + " (File Excel/Word chuẩn thực chiến):\n👉 Tải miễn phí tại đây: " + docUrl + "\n\n🌐 Tìm hiểu hệ thống quản trị dự án MXOS™: " + env.LANDING_PAGE_URL;
 
   const data = await graphPost(
     `${encodeURIComponent(postId)}/comments`,
@@ -834,7 +837,25 @@ function buildRealisticPhotoPrompt(topic: Topic): string {
   );
 }
 
+
+async function uploadInfographicBinary(env: Env, png: Uint8Array, caption: string): Promise<GraphResponse> {
+  const fd = new FormData();
+  fd.append("source", new Blob([png], { type: "image/png" }), "infographic.png");
+  fd.append("caption", caption);
+  fd.append("access_token", env.FB_PAGE_ACCESS_TOKEN);
+  const res = await fetchWithTimeout(`${GRAPH_BASE}/${encodeURIComponent(env.FB_PAGE_ID)}/photos`, { method: "POST", body: fd }, FB_TIMEOUT_MS);
+  const data = (await res.json().catch(() => null)) as GraphResponse | null;
+  if (!res.ok || data?.error || !data) throw new Error(data?.error?.message ?? "Lỗi upload ảnh Infographic");
+  return data;
+}
+
 async function postPhotoWithAiFallback(env: Env, topic: Topic, caption: string): Promise<GraphResponse> {
+  try {
+    if (env.AI) {
+      const { png } = await buildInfographicPng(env.AI, topic.id, topic.title);
+      return await uploadInfographicBinary(env, png, caption);
+    }
+  } catch (e) { console.error("Infographic fallback:", toErrorMessage(e)); }
   try {
     if (env.AI) {
       const prompt = buildRealisticPhotoPrompt(topic);

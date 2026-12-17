@@ -55,7 +55,8 @@ export async function buildTransparentOverlayPng(id: string, title: string) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a" stop-opacity="0.98"/><stop offset="52%" stop-color="#1b365d" stop-opacity="0.90"/><stop offset="78%" stop-color="#1b365d" stop-opacity="0.25"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></linearGradient></defs><rect width="1200" height="900" fill="url(#g)"/><rect x="60" y="56" width="250" height="44" rx="22" fill="#0f766e"/><text x="185" y="85" font-family="Be Vietnam Pro" font-size="20" font-weight="800" fill="#fff" text-anchor="middle">MR. ANH • MXOS™</text>${wSvg}<text x="60" y="${yY}" font-family="Be Vietnam Pro" font-size="${headlineFontSize}" font-weight="800" fill="#facc15">${esc(yellow)}</text><rect x="60" y="535" width="8" height="105" fill="#facc15"/><text x="86" y="578" font-family="Be Vietnam Pro" font-size="26" font-weight="800" fill="#f8fafc">QUẢN TRỊ DỰ ÁN XÂY DỰNG &amp; CHUYỂN ĐỔI SỐ</text><text x="86" y="620" font-family="Be Vietnam Pro" font-size="23" font-weight="800" fill="#cbd5e1">Kinh nghiệm thực chiến từ BQLDA &amp; Tổng thầu</text><rect x="60" y="695" width="670" height="64" rx="10" fill="#f59e0b"/><text x="395" y="736" font-family="Be Vietnam Pro" font-size="23" font-weight="800" fill="#0f172a" text-anchor="middle">🎁 ${esc(badge)}</text></svg>`;
   return { png: new Resvg(svg, { font: { fontBuffers: [cachedFont], defaultFontFamily: "Be Vietnam Pro" } }).render().asPng(), docId, badge, bgUrl };
 }
-function groupVietnameseHeadline(rawTitle) {
+
+function groupVietnameseHeadline(rawTitle: string) {
   const pairs = [
     "DÒNG TIỀN", "NGÂN SÁCH", "HỢP ĐỒNG", "QUYẾT TOÁN", "NGHIỆM THU",
     "GÓI THẦU", "CHUYỂN ĐỔI SỐ", "ĐIỀU HÀNH", "PHÁT SINH", "BẢN VẼ",
@@ -63,10 +64,10 @@ function groupVietnameseHeadline(rawTitle) {
     "BÁO CÁO", "KẾ HOẠCH", "TIẾN ĐỘ", "VẬT TƯ", "CHI PHÍ", "RỦI RO"
   ];
   let t = String(rawTitle || "").replace(/^[^\p{L}\p{N}]+/gu, "").replace(/\s+/g, " ").trim();
-  if (t.length > 78) {
+  if (t.length > 82) {
     t = t.replace(/^(quy trình|hướng dẫn|cách|bí quyết|chiến lược|giải pháp)\s+/i, "").trim();
   }
-  if (t.length > 72 && /[–—:]/.test(t)) {
+  if (t.length > 76 && /[–—:]/.test(t)) {
     const head = t.split(/[–—:]/)[0].trim();
     if (head.length >= 18) t = head;
   }
@@ -75,7 +76,7 @@ function groupVietnameseHeadline(rawTitle) {
     upper = upper.split(p).join(p.replace(/\s+/g, "\u00A0"));
   }
   const tokens = upper.split(/\s+/).map((x) => x.replace(/\u00A0/g, " "));
-  const lines = [];
+  const lines: string[] = [];
   let cur = "";
   for (const tok of tokens) {
     const cand = cur ? cur + " " + tok : tok;
@@ -89,9 +90,11 @@ function groupVietnameseHeadline(rawTitle) {
   if (cur) lines.push(cur);
   const finalLines = lines.slice(0, 4);
   const maxLen = Math.max(1, ...finalLines.map((x) => x.length));
-  const fontSize = maxLen > 22 ? 38 : maxLen > 18 ? 43 : 48;
-  const lineGap = fontSize + 12;
-  return { lines: finalLines, fontSize, lineGap };
+  const headlineFontSize = maxLen > 22 ? 38 : maxLen > 18 ? 43 : 48;
+  const lineGap = headlineFontSize + 12;
+  const whiteLines = finalLines.length > 1 ? finalLines.slice(0, -1) : [];
+  const yellowLine = finalLines[finalLines.length - 1] || "";
+  return { lines: finalLines, whiteLines, yellowLine, headlineFontSize, lineGap };
 }
 
 export async function composeInfographic(id: string, title: string, fallbackUrl?: string) {

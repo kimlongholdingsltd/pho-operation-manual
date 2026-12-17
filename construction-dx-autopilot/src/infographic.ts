@@ -56,7 +56,8 @@ export async function buildTransparentOverlayPng(id: string, title: string) {
   return { png: new Resvg(svg, { font: { fontBuffers: [cachedFont], defaultFontFamily: "Be Vietnam Pro" } }).render().asPng(), docId, badge, bgUrl };
 }
 
-function groupVietnameseHeadline(rawTitle: string) {
+
+function buildHeadlineRender(rawTitle: string, startY = 205) {
   const pairs = [
     "DÒNG TIỀN", "NGÂN SÁCH", "HỢP ĐỒNG", "QUYẾT TOÁN", "NGHIỆM THU",
     "GÓI THẦU", "CHUYỂN ĐỔI SỐ", "ĐIỀU HÀNH", "PHÁT SINH", "BẢN VẼ",
@@ -90,11 +91,18 @@ function groupVietnameseHeadline(rawTitle: string) {
   if (cur) lines.push(cur);
   const finalLines = lines.slice(0, 4);
   const maxLen = Math.max(1, ...finalLines.map((x) => x.length));
-  const headlineFontSize = maxLen > 22 ? 38 : maxLen > 18 ? 43 : 48;
-  const lineGap = headlineFontSize + 12;
+  const fontSize = maxLen > 22 ? 38 : maxLen > 18 ? 43 : 48;
+  const lineGap = fontSize + 12;
   const whiteLines = finalLines.length > 1 ? finalLines.slice(0, -1) : [];
   const yellowLine = finalLines[finalLines.length - 1] || "";
-  return { lines: finalLines, whiteLines, yellowLine, headlineFontSize, lineGap };
+  const whiteSvg = whiteLines
+    .map((ln, i) => `<text x="60" y="${startY + i * lineGap}" font-family="Be Vietnam Pro" font-size="${fontSize}" font-weight="800" fill="#ffffff">${escXml(ln)}</text>`)
+    .join("\n    ");
+  const yellowY = startY + whiteLines.length * lineGap + 6;
+  const yellowSvg = yellowLine
+    ? `<text x="60" y="${yellowY}" font-family="Be Vietnam Pro" font-size="${fontSize}" font-weight="800" fill="#facc15">${escXml(yellowLine)}</text>`
+    : "";
+  return { whiteSvg, yellowSvg, yellowY, fontSize, lineGap };
 }
 
 export async function composeInfographic(id: string, title: string, fallbackUrl?: string) {
